@@ -1,4 +1,4 @@
-# 规则数量: 294
+# 规则数量: 297
 DOMAIN-SUFFIX,tailscale.com
 DOMAIN-SUFFIX,ts.net
 IP-CIDR,100.64.0.0/10,no-resolve
@@ -23,6 +23,7 @@ DOMAIN,derp13d.tailscale.com
 DOMAIN,derp14b.tailscale.com
 DOMAIN,derp14c.tailscale.com
 DOMAIN,derp14d.tailscale.com
+DOMAIN,derp14e.tailscale.com
 DOMAIN,derp15b.tailscale.com
 DOMAIN,derp15c.tailscale.com
 DOMAIN,derp15d.tailscale.com
@@ -150,6 +151,7 @@ IP-CIDR,176.58.90.147/32,no-resolve
 IP-CIDR,176.58.90.207/32,no-resolve
 IP-CIDR,176.58.92.144/32,no-resolve
 IP-CIDR,176.58.92.254/32,no-resolve
+IP-CIDR,176.58.93.27/32,no-resolve
 IP-CIDR,176.58.93.147/32,no-resolve
 IP-CIDR,176.58.93.154/32,no-resolve
 IP-CIDR,176.58.93.248/32,no-resolve
@@ -264,6 +266,7 @@ IP-CIDR6,2a00:dd80:20::e67/128,no-resolve
 IP-CIDR6,2a00:dd80:3a::ed/128,no-resolve
 IP-CIDR6,2a00:dd80:3a::b33/128,no-resolve
 IP-CIDR6,2a00:dd80:3a::dfa/128,no-resolve
+IP-CIDR6,2a00:dd80:3c::343/128,no-resolve
 IP-CIDR6,2a00:dd80:3c::3d5/128,no-resolve
 IP-CIDR6,2a00:dd80:3c::807/128,no-resolve
 IP-CIDR6,2a00:dd80:3c::b09/128,no-resolve
