@@ -1,4 +1,4 @@
-# 规则数量: 148
+# 规则数量: 149
 DOMAIN,browser-intake-datadoghq.com
 DOMAIN,chat.openai.com.cdn.cloudflare.net
 DOMAIN,openai-api.arkoselabs.com
@@ -129,6 +129,7 @@ DOMAIN-SUFFIX,geller-pa.googleapis.com
 DOMAIN-SUFFIX,generativelanguage.googleapis.com
 DOMAIN,bard.google.com
 DOMAIN,gemini.google.com
+DOMAIN,robinfrontend-pa.googleapis.com
 DOMAIN-KEYWORD,notebooklm.google
 DOMAIN-KEYWORD,labs.google
 DOMAIN-SUFFIX,groq.com
