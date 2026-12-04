@@ -1,4 +1,4 @@
-# 规则数量: 149
+# 规则数量: 150
 DOMAIN,browser-intake-datadoghq.com
 DOMAIN,chat.openai.com.cdn.cloudflare.net
 DOMAIN,openai-api.arkoselabs.com
@@ -127,6 +127,7 @@ DOMAIN,antigravity.google
 DOMAIN,antigravity-unleash.goog
 DOMAIN-SUFFIX,geller-pa.googleapis.com
 DOMAIN-SUFFIX,generativelanguage.googleapis.com
+DOMAIN-KEYWORD,geminiweb-pa.clients
 DOMAIN,bard.google.com
 DOMAIN,gemini.google.com
 DOMAIN,robinfrontend-pa.googleapis.com
