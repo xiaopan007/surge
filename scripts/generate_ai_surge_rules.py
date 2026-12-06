@@ -8,28 +8,30 @@ import urllib.request
 from pathlib import Path
 
 
-RAW_BASE_URL = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master"
-CONNERSHUA_AI_URL = "https://raw.githubusercontent.com/ConnersHua/RuleGo/master/Surge/Ruleset/Extra/AI.list"
+MERRY_AI_URL = "https://raw.githubusercontent.com/onepiece-studio/merry/refs/heads/main/Surge/AI.list"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 AI_OUTPUT = REPO_ROOT / "AI.list"
 MAX_FETCH_ATTEMPTS = 4
 RETRYABLE_HTTP_STATUS = {403, 429, 500, 502, 503, 504}
 
-# blackmatrix7 does not publish a single AI aggregate list. Aggregate common
-# AI service lists and keep compatibility dependencies, but let Apple/iCloud stay
-# under the Apple policy group to avoid breaking CloudKit/iCloud sync. Keep the
-# source paths explicit instead of discovering them through GitHub's repository
-# tree API: hosted runners share anonymous API limits, which caused repeated 403s.
-SOURCE_PATHS = [
-    "rule/Surge/OpenAI/OpenAI.list",
-    "rule/Surge/Claude/Claude.list",
-    "rule/Surge/Anthropic/Anthropic.list",
-    "rule/Surge/Gemini/Gemini.list",
-    "rule/Surge/BardAI/BardAI.list",
-    "rule/Surge/Copilot/Copilot.list",
-    "rule/Surge/Civitai/Civitai.list",
-    "rule/Surge/Jetbrains/Jetbrains.list",
-    "rule/Surge/aiXcoder/aiXcoder.list",
+# onepiece-studio/merry keeps a curated list of mainstream overseas AI services
+# with precise hosts. Append a few AI services it does not cover.
+EXTRA_RULES = [
+    # Cursor
+    "DOMAIN-SUFFIX,cursorapi.com",
+    "DOMAIN-SUFFIX,cursor-cdn.com",
+    # Cici (ByteDance overseas AI)
+    "DOMAIN-SUFFIX,cici.com",
+    "DOMAIN-SUFFIX,ciciai.com",
+    # JetBrains AI Assistant
+    "DOMAIN-SUFFIX,jetbrains.ai",
+    "DOMAIN-SUFFIX,grazie.ai",
+    # Meta AI image generation
+    "DOMAIN,imagine.meta.com",
+    # Perplexity assets
+    "DOMAIN,pplx-res.cloudinary.com",
+    # Civitai
+    "DOMAIN-SUFFIX,civitai.com",
 ]
 
 EXCLUDED_EXACT_VALUES = {
@@ -108,22 +110,14 @@ def main() -> None:
     seen: set[str] = set()
     rules: list[str] = []
 
-    connershua_text = fetch_text(CONNERSHUA_AI_URL)
-    source_texts = [
-        (path, fetch_text(f"{RAW_BASE_URL}/{path}"))
-        for path in SOURCE_PATHS
-    ]
-    source_texts.append(("ConnersHua/RuleGo Surge/Ruleset/Extra/AI.list", connershua_text))
-
-    for _, text in source_texts:
-        for raw_line in text.splitlines():
-            rule = normalize_rule(raw_line)
-            if rule and rule not in seen:
-                seen.add(rule)
-                rules.append(rule)
+    raw_lines = fetch_text(MERRY_AI_URL).splitlines() + EXTRA_RULES
+    for raw_line in raw_lines:
+        rule = normalize_rule(raw_line)
+        if rule and rule not in seen:
+            seen.add(rule)
+            rules.append(rule)
 
     write_ruleset(AI_OUTPUT, rules)
-
 
 if __name__ == "__main__":
     main()
