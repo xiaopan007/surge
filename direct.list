@@ -1,4 +1,4 @@
-# 规则数量: 11
+# 规则数量: 10
 DOMAIN-SUFFIX,5pcw.com
 DOMAIN-SUFFIX,ipip.net
 DOMAIN-SUFFIX,oray.com
@@ -7,6 +7,5 @@ DOMAIN-SUFFIX,3322.net
 DOMAIN-SUFFIX,zd.hk
 DOMAIN-SUFFIX,zdsr.com
 DOMAIN-SUFFIX,zdsr.net
-DOMAIN-SUFFIX,qq.com
 DOMAIN-KEYWORD,duolingo
 DEST-PORT,22
