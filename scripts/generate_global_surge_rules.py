@@ -8,6 +8,9 @@ from pathlib import Path
 BLACKMATRIX_GLOBAL_URL = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Global/Global_All_No_Resolve.list"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = REPO_ROOT / "Global.list"
+# surge-peizhi.conf matches this Apple ruleset before Global, so any Global
+# rule it already covers can never take effect. Drop those to avoid duplicates.
+BLACKMATRIX_APPLE_URL = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Apple/Apple_All_No_Resolve.list"
 
 GLOBAL_EXTENSION_RULES = """\
 DOMAIN-SUFFIX,1byte.io
@@ -1075,12 +1078,48 @@ def add_rules(text: str, seen: set[str], rules: list[str]) -> int:
     return count
 
 
+class AppleCoverage:
+    def __init__(self, text: str) -> None:
+        self.rules: set[str] = set()
+        self.exact: set[str] = set()
+        self.suffixes: set[str] = set()
+        self.keywords: list[str] = []
+        for raw_line in text.splitlines():
+            rule = normalize_rule(raw_line)
+            if not rule:
+                continue
+            self.rules.add(rule)
+            rule_type, _, value = rule.partition(",")
+            if rule_type == "DOMAIN":
+                self.exact.add(value)
+            elif rule_type == "DOMAIN-SUFFIX":
+                self.suffixes.add(value)
+            elif rule_type == "DOMAIN-KEYWORD":
+                self.keywords.append(value)
+
+    def covers(self, rule: str) -> bool:
+        if rule in self.rules:
+            return True
+        rule_type, _, value = rule.partition(",")
+        if rule_type not in {"DOMAIN", "DOMAIN-SUFFIX"}:
+            return False
+        if any(keyword in value for keyword in self.keywords):
+            return True
+        if rule_type == "DOMAIN" and value in self.exact:
+            return True
+        labels = value.split(".")
+        return any(".".join(labels[i:]) in self.suffixes for i in range(len(labels)))
+
+
 def main() -> None:
     seen: set[str] = set()
     rules: list[str] = []
 
     add_rules(fetch_text(BLACKMATRIX_GLOBAL_URL), seen, rules)
     add_rules(GLOBAL_EXTENSION_RULES, seen, rules)
+
+    apple = AppleCoverage(fetch_text(BLACKMATRIX_APPLE_URL))
+    rules = [rule for rule in rules if not apple.covers(rule)]
 
     OUTPUT.write_text("\n".join([f"# 规则数量: {len(rules)}"] + rules) + "\n")
 
