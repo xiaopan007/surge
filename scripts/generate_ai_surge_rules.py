@@ -9,6 +9,10 @@ from pathlib import Path
 
 
 MERRY_AI_URL = "https://raw.githubusercontent.com/onepiece-studio/merry/refs/heads/main/Surge/AI.list"
+# Sukka's AI IP list: ChatGPT Voice server IPs from OpenAI's published
+# chatgpt-voice.json, plus AI provider ASNs. Voice calls connect by IP, so
+# domain rules alone miss them. Mirror of https://ruleset.skk.moe/List/ip/ai.conf
+SUKKA_AI_IP_URL = "https://raw.githubusercontent.com/SukkaLab/ruleset.skk.moe/master/List/ip/ai.conf"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 AI_OUTPUT = REPO_ROOT / "AI.list"
 MAX_FETCH_ATTEMPTS = 4
@@ -110,7 +114,12 @@ def main() -> None:
     seen: set[str] = set()
     rules: list[str] = []
 
-    raw_lines = fetch_text(MERRY_AI_URL).splitlines() + EXTRA_RULES
+    sukka_ip_lines = [
+        line
+        for line in fetch_text(SUKKA_AI_IP_URL).splitlines()
+        if line.strip().startswith(IP_RULE_PREFIXES)
+    ]
+    raw_lines = fetch_text(MERRY_AI_URL).splitlines() + EXTRA_RULES + sukka_ip_lines
     for raw_line in raw_lines:
         rule = normalize_rule(raw_line)
         if rule and rule not in seen:
