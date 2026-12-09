@@ -45,6 +45,11 @@ EXTRA_RULES = [
     "DOMAIN,apple-relay.akamaized.net",
     "DOMAIN,apple-relay.mask.apple-dns.net",
     "DOMAIN,gspe1-ssl.ls.apple.com",
+    "DOMAIN,cp4.cloudflare.com",
+    "DOMAIN-SUFFIX,apple-carry-relay.cloudflare.com",
+    "DOMAIN-SUFFIX,pcc.apple.com",
+    "DOMAIN-SUFFIX,issuer.apple.com",
+    "DOMAIN-SUFFIX,ropes.apple.com",
 ]
 
 EXCLUDED_EXACT_VALUES = {
