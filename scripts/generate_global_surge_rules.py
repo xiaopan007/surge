@@ -1,10 +1,18 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 
+# Main source: Loyalsoldier/surge-rules, rebuilt daily from
+# v2fly/domain-list-community (geolocation-!cn). DOMAIN-SET format.
+LOYALSOLDIER_PROXY_URL = "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/proxy.txt"
+# blackmatrix7/ios_rule_script was archived on 2026-11-28. Its final Global
+# list is still served and adds ~3,500 long-tail domains, so merge it too.
 BLACKMATRIX_GLOBAL_URL = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Global/Global_All_No_Resolve.list"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = REPO_ROOT / "Global.list"
@@ -1033,10 +1041,29 @@ RULE_OPTIONS = {"extended-matching", "no-resolve"}
 IP_RULE_PREFIXES = ("IP-CIDR,", "IP-CIDR6,", "IP-ASN,")
 
 
+MAX_FETCH_ATTEMPTS = 4
+RETRYABLE_HTTP_STATUS = {403, 429, 500, 502, 503, 504}
+
+
 def fetch_text(url: str) -> str:
     request = urllib.request.Request(url, headers={"User-Agent": "xiaopan007-surge-global-builder"})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.read().decode("utf-8")
+    for attempt in range(1, MAX_FETCH_ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return response.read().decode("utf-8")
+        except urllib.error.HTTPError as error:
+            if error.code not in RETRYABLE_HTTP_STATUS:
+                raise
+            last_error = error
+        except (TimeoutError, urllib.error.URLError) as error:
+            last_error = error
+
+        if attempt < MAX_FETCH_ATTEMPTS:
+            delay = 2 ** (attempt - 1)
+            print(f"Fetch attempt {attempt} failed for {url}; retrying in {delay}s", file=sys.stderr)
+            time.sleep(delay)
+
+    raise RuntimeError(f"Failed to fetch {url} after {MAX_FETCH_ATTEMPTS} attempts") from last_error
 
 
 def normalize_rule(raw_line: str) -> str | None:
@@ -1078,16 +1105,13 @@ def add_rules(text: str, seen: set[str], rules: list[str]) -> int:
     return count
 
 
-class AppleCoverage:
-    def __init__(self, text: str) -> None:
+class RuleCoverage:
+    def __init__(self, rules: list[str]) -> None:
         self.rules: set[str] = set()
         self.exact: set[str] = set()
         self.suffixes: set[str] = set()
         self.keywords: list[str] = []
-        for raw_line in text.splitlines():
-            rule = normalize_rule(raw_line)
-            if not rule:
-                continue
+        for rule in rules:
             self.rules.add(rule)
             rule_type, _, value = rule.partition(",")
             if rule_type == "DOMAIN":
@@ -1110,15 +1134,35 @@ class AppleCoverage:
         labels = value.split(".")
         return any(".".join(labels[i:]) in self.suffixes for i in range(len(labels)))
 
+    def covers_strictly(self, rule: str) -> bool:
+        """Whether a different, broader rule in this set already matches rule."""
+        rule_type, _, value = rule.partition(",")
+        if rule_type not in {"DOMAIN", "DOMAIN-SUFFIX"}:
+            return False
+        if any(keyword in value for keyword in self.keywords):
+            return True
+        labels = value.split(".")
+        start = 0 if rule_type == "DOMAIN" else 1
+        return any(".".join(labels[i:]) in self.suffixes for i in range(start, len(labels)))
+
+
+def parse_rules(text: str) -> list[str]:
+    return [rule for rule in map(normalize_rule, text.splitlines()) if rule]
+
 
 def main() -> None:
     seen: set[str] = set()
     rules: list[str] = []
 
+    add_rules(fetch_text(LOYALSOLDIER_PROXY_URL), seen, rules)
     add_rules(fetch_text(BLACKMATRIX_GLOBAL_URL), seen, rules)
     add_rules(GLOBAL_EXTENSION_RULES, seen, rules)
 
-    apple = AppleCoverage(fetch_text(BLACKMATRIX_APPLE_URL))
+    # Drop rules that a broader rule from another source already matches.
+    merged = RuleCoverage(rules)
+    rules = [rule for rule in rules if not merged.covers_strictly(rule)]
+
+    apple = RuleCoverage(parse_rules(fetch_text(BLACKMATRIX_APPLE_URL)))
     rules = [rule for rule in rules if not apple.covers(rule)]
 
     OUTPUT.write_text("\n".join([f"# 规则数量: {len(rules)}"] + rules) + "\n")
