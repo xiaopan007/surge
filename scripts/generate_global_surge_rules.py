@@ -16,9 +16,11 @@ LOYALSOLDIER_PROXY_URL = "https://raw.githubusercontent.com/Loyalsoldier/surge-r
 BLACKMATRIX_GLOBAL_URL = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Global/Global_All_No_Resolve.list"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = REPO_ROOT / "Global.list"
-# surge-peizhi.conf matches this Apple ruleset before Global, so any Global
-# rule it already covers can never take effect. Drop those to avoid duplicates.
-BLACKMATRIX_APPLE_URL = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Apple/Apple_All_No_Resolve.list"
+# surge-peizhi.conf matches every RULE-SET listed before Global.list first, so
+# any Global rule those sets already cover can never take effect. Read that
+# list from the config on each run and drop the covered rules.
+CONFIG = REPO_ROOT / "surge-peizhi.conf"
+OWN_RULESET_PREFIX = "https://raw.githubusercontent.com/xiaopan007/surge/refs/heads/no/"
 
 GLOBAL_EXTENSION_RULES = """\
 DOMAIN-SUFFIX,1byte.io
@@ -1146,6 +1148,32 @@ class RuleCoverage:
         return any(".".join(labels[i:]) in self.suffixes for i in range(start, len(labels)))
 
 
+def earlier_ruleset_urls() -> list[str]:
+    """RULE-SET URLs that surge-peizhi.conf matches before Global.list."""
+    urls: list[str] = []
+    in_rules = False
+    for raw_line in CONFIG.read_text().splitlines():
+        line = raw_line.strip()
+        if line.startswith("["):
+            in_rules = line == "[Rule]"
+            continue
+        if not in_rules or not line.upper().startswith("RULE-SET,"):
+            continue
+        url = line.split(",")[1].strip()
+        if url.endswith("/" + OUTPUT.name):
+            return urls
+        urls.append(url)
+    raise RuntimeError(f"{OUTPUT.name} RULE-SET not found in {CONFIG.name}")
+
+
+def read_ruleset(url: str) -> str:
+    # Use this repository's own lists from the checkout, so they match the
+    # versions that are about to be published alongside Global.list.
+    if url.startswith(OWN_RULESET_PREFIX):
+        return (REPO_ROOT / url.removeprefix(OWN_RULESET_PREFIX)).read_text()
+    return fetch_text(url)
+
+
 def parse_rules(text: str) -> list[str]:
     return [rule for rule in map(normalize_rule, text.splitlines()) if rule]
 
@@ -1162,8 +1190,9 @@ def main() -> None:
     merged = RuleCoverage(rules)
     rules = [rule for rule in rules if not merged.covers_strictly(rule)]
 
-    apple = RuleCoverage(parse_rules(fetch_text(BLACKMATRIX_APPLE_URL)))
-    rules = [rule for rule in rules if not apple.covers(rule)]
+    for url in earlier_ruleset_urls():
+        earlier = RuleCoverage(parse_rules(read_ruleset(url)))
+        rules = [rule for rule in rules if not earlier.covers(rule)]
 
     OUTPUT.write_text("\n".join([f"# 规则数量: {len(rules)}"] + rules) + "\n")
 
