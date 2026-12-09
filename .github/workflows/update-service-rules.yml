@@ -1,0 +1,32 @@
+name: Update Service Surge Rules
+
+on:
+  schedule:
+    - cron: "10 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Generate rules
+        run: python3 scripts/generate_service_surge_rules.py
+
+      - name: Commit changes
+        run: |
+          if git diff --quiet -- YouTube.list Google.list Telegram.list PayPal.list Microsoft.list Apple.list; then
+            echo "Service rules are already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add YouTube.list Google.list Telegram.list PayPal.list Microsoft.list Apple.list
+          git commit -m "Update service Surge rules"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push

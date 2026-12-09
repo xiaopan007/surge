@@ -1,4 +1,4 @@
-# 规则数量: 1006
+# 规则数量: 1015
 DOMAIN-SUFFIX,ai.com
 DOMAIN-SUFFIX,chat.com
 DOMAIN-SUFFIX,chatgpt.com
@@ -19,6 +19,8 @@ DOMAIN,o33249.ingest.us.sentry.io
 DOMAIN,openai-api.arkoselabs.com
 DOMAIN-SUFFIX,chatgpt.livekit.cloud
 DOMAIN,crixet.com
+PROCESS-NAME,/Applications/ChatGPT.app/
+PROCESS-NAME,codex
 DOMAIN-SUFFIX,anthropic.com
 DOMAIN-SUFFIX,clau.de
 DOMAIN-SUFFIX,claude.ai
@@ -39,6 +41,8 @@ DOMAIN,o1158394.ingest.us.sentry.io
 IP-CIDR,160.79.104.0/23,no-resolve
 IP-CIDR,153.61.224.0/22,no-resolve
 IP-CIDR6,2607:6bc0::/48,no-resolve
+PROCESS-NAME,/Applications/Claude.app/
+PROCESS-NAME,claude
 DOMAIN,gateway.ai.cloudflare.com
 DOMAIN-SUFFIX,githubcopilot.com
 DOMAIN-SUFFIX,microsoftonline.com
@@ -115,6 +119,8 @@ DOMAIN,cloudcode-pa.googleapis.com
 DOMAIN,daily-cloudcode-pa.sandbox.googleapis.com
 DOMAIN,daily-cloudcode-pa.googleapis.com
 DOMAIN-SUFFIX,antigravity-unleash.goog
+PROCESS-NAME,/Applications/Antigravity.app/
+PROCESS-NAME,agy
 DOMAIN-SUFFIX,x.ai
 DOMAIN-SUFFIX,grok.com
 DOMAIN-SUFFIX,groq.com
@@ -161,6 +167,9 @@ DOMAIN-SUFFIX,grazie.ai
 DOMAIN,imagine.meta.com
 DOMAIN,pplx-res.cloudinary.com
 DOMAIN-SUFFIX,civitai.com
+DOMAIN,apple-relay.fastly-edge.com
+DOMAIN,apple-relay.akamaized.net
+DOMAIN,apple-relay.mask.apple-dns.net
 IP-CIDR,4.150.28.152/32,no-resolve
 IP-CIDR,4.150.48.254/32,no-resolve
 IP-CIDR,4.151.50.34/32,no-resolve

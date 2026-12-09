@@ -36,6 +36,13 @@ EXTRA_RULES = [
     "DOMAIN,pplx-res.cloudinary.com",
     # Civitai
     "DOMAIN-SUFFIX,civitai.com",
+    # Apple Intelligence relays (Private Cloud Compute, ChatGPT extension).
+    # Kept out of Apple.list by generate_service_surge_rules.py.
+    "DOMAIN,apple-relay.apple.com",
+    "DOMAIN,apple-relay.cloudflare.com",
+    "DOMAIN,apple-relay.fastly-edge.com",
+    "DOMAIN,apple-relay.akamaized.net",
+    "DOMAIN,apple-relay.mask.apple-dns.net",
 ]
 
 EXCLUDED_EXACT_VALUES = {

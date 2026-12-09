@@ -11,11 +11,11 @@ from pathlib import Path
 # Main source: Loyalsoldier/surge-rules, rebuilt daily from
 # v2fly/domain-list-community (geolocation-!cn). DOMAIN-SET format.
 LOYALSOLDIER_PROXY_URL = "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/proxy.txt"
-# blackmatrix7/ios_rule_script was archived on 2026-11-28. Its final Global
-# list is still served and adds ~3,500 long-tail domains, so merge it too.
-BLACKMATRIX_GLOBAL_URL = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/Global/Global_All_No_Resolve.list"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = REPO_ROOT / "Global.list"
+# blackmatrix7/ios_rule_script was archived on 2026-11-28. Its final Global
+# list (frozen copy) adds ~3,500 long-tail domains, so merge it too.
+BLACKMATRIX_GLOBAL = REPO_ROOT / "sources" / "blackmatrix7" / "Global_All_No_Resolve.list"
 # surge-peizhi.conf matches every RULE-SET listed before Global.list first, so
 # any Global rule those sets already cover can never take effect. Read that
 # list from the config on each run and drop the covered rules.
@@ -1183,7 +1183,7 @@ def main() -> None:
     rules: list[str] = []
 
     add_rules(fetch_text(LOYALSOLDIER_PROXY_URL), seen, rules)
-    add_rules(fetch_text(BLACKMATRIX_GLOBAL_URL), seen, rules)
+    add_rules(BLACKMATRIX_GLOBAL.read_text(), seen, rules)
     add_rules(GLOBAL_EXTENSION_RULES, seen, rules)
 
     # Drop rules that a broader rule from another source already matches.

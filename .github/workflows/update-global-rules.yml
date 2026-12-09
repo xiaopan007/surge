@@ -28,4 +28,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Global.list
           git commit -m "Update Global Surge rules"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
