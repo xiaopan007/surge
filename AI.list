@@ -1,4 +1,4 @@
-# 规则数量: 1015
+# 规则数量: 1016
 DOMAIN-SUFFIX,ai.com
 DOMAIN-SUFFIX,chat.com
 DOMAIN-SUFFIX,chatgpt.com
@@ -170,6 +170,7 @@ DOMAIN-SUFFIX,civitai.com
 DOMAIN,apple-relay.fastly-edge.com
 DOMAIN,apple-relay.akamaized.net
 DOMAIN,apple-relay.mask.apple-dns.net
+DOMAIN,gspe1-ssl.ls.apple.com
 IP-CIDR,4.150.28.152/32,no-resolve
 IP-CIDR,4.150.48.254/32,no-resolve
 IP-CIDR,4.151.50.34/32,no-resolve
