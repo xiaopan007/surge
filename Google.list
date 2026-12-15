@@ -1,4 +1,4 @@
-# 规则数量: 385
+# 规则数量: 386
 DOMAIN-SUFFIX,android
 DOMAIN-SUFFIX,android.com
 DOMAIN-SUFFIX,androidify.com
@@ -320,6 +320,7 @@ DOMAIN-SUFFIX,doubleclick-cn.net
 DOMAIN-SUFFIX,doubleclick.cn
 DOMAIN-SUFFIX,doubleclick.com
 DOMAIN-SUFFIX,doubleclick.net
+DOMAIN-SUFFIX,doubleclick.ne.jp
 DOMAIN-SUFFIX,urchin.com
 DOMAIN-SUFFIX,265.com
 DOMAIN-SUFFIX,gvt1-cn.com
