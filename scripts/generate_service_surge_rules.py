@@ -32,13 +32,17 @@ V2FLY_DATA_URL = "https://raw.githubusercontent.com/v2fly/domain-list-community/
 SUKKA_TELEGRAM_IP_URL = "https://raw.githubusercontent.com/SukkaLab/ruleset.skk.moe/master/List/ip/telegram.conf"
 
 # Apple Intelligence hosts belong in the AI policy group (they are added by
-# generate_ai_surge_rules.py). The shared gspe1 region check stays with Apple.
+# generate_ai_surge_rules.py), so keep them out of Apple.list. Note: v2fly says
+# gspe1-ssl.ls.apple.com (region check) also serves eSIM region checks, China
+# Apple Maps, Apple Watch health-feature availability and Wi-Fi Calling; it is
+# routed to AI on purpose.
 APPLE_INTELLIGENCE_HOSTS = {
     "apple-relay.apple.com",
     "apple-relay.cloudflare.com",
     "apple-relay.fastly-edge.com",
     "apple-relay.akamaized.net",
     "apple-relay.mask.apple-dns.net",
+    "gspe1-ssl.ls.apple.com",
 }
 
 

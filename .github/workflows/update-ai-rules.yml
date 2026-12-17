@@ -18,7 +18,7 @@ jobs:
       - name: Generate rules
         run: python3 scripts/generate_ai_surge_rules.py
 
-      - name: Check AI boundaries and fallback groups
+      - name: Check merging and duplicate removal
         run: python3 scripts/test_ai_rules.py
 
       - name: Commit changes

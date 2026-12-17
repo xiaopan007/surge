@@ -23,16 +23,6 @@ CONFIG = REPO_ROOT / "surge-peizhi.conf"
 OWN_RULESET_PREFIX = "https://raw.githubusercontent.com/xiaopan007/surge/refs/heads/no/"
 
 GLOBAL_EXTENSION_RULES = """\
-DOMAIN,anthropic-com.ghost.io
-DOMAIN,browser-intake-us5-datadoghq.com
-DOMAIN,http-intake.logs.us5.datadoghq.com
-DOMAIN-SUFFIX,grep.app
-DOMAIN-SUFFIX,zed.dev
-DOMAIN-SUFFIX,v0.app
-DOMAIN-SUFFIX,muse.ai
-DOMAIN-SUFFIX,hf.space
-DOMAIN-SUFFIX,mozilla.ai
-DOMAIN-SUFFIX,openai.org
 DOMAIN-SUFFIX,1byte.io
 DOMAIN-SUFFIX,ad.gt
 DOMAIN-SUFFIX,1rx.io

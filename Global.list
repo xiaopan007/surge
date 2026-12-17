@@ -1,4 +1,4 @@
-# 规则数量: 26050
+# 规则数量: 26026
 DOMAIN,1password.drift.click
 DOMAIN,adobeereg.com
 DOMAIN,agb9r0ad.qllfkl.com
@@ -26,7 +26,6 @@ DOMAIN,gog-cdn-lumen.secure2.footprint.net
 DOMAIN,hb4bbbbb.pmhcjk.com
 DOMAIN,holoxx.f5.si
 DOMAIN,hpstore.corpmerchandise.com
-DOMAIN,http-intake.logs.us5.datadoghq.com
 DOMAIN,hub.slarker.me
 DOMAIN,i.jeded.com
 DOMAIN,imperial.insendi.com
@@ -1610,7 +1609,6 @@ DOMAIN-SUFFIX,antiphishing.nl
 DOMAIN-SUFFIX,antiphishing.ru
 DOMAIN-SUFFIX,antiwave.net
 DOMAIN-SUFFIX,antpool.com
-DOMAIN-SUFFIX,antspace.dev
 DOMAIN-SUFFIX,anudetube.com
 DOMAIN-SUFFIX,anuneko.com
 DOMAIN-SUFFIX,anxiangxing.com
@@ -4738,7 +4736,6 @@ DOMAIN-SUFFIX,cricketcountry.com
 DOMAIN-SUFFIX,cristyli.com
 DOMAIN-SUFFIX,crit-staging.com
 DOMAIN-SUFFIX,critiquebrainz.org
-DOMAIN-SUFFIX,crixet.com
 DOMAIN-SUFFIX,crocoblock.com
 DOMAIN-SUFFIX,crocotube.com
 DOMAIN-SUFFIX,cromite.org
@@ -5328,8 +5325,6 @@ DOMAIN-SUFFIX,diablo.com
 DOMAIN-SUFFIX,diablo3.com
 DOMAIN-SUFFIX,diablo4.com
 DOMAIN-SUFFIX,diabloimmortal.com
-DOMAIN-SUFFIX,diabrowser.com
-DOMAIN-SUFFIX,diabrowser.engineering
 DOMAIN-SUFFIX,dialga.com
 DOMAIN-SUFFIX,diamantewebcam.com
 DOMAIN-SUFFIX,diamondgirls.co.uk
@@ -6393,9 +6388,6 @@ DOMAIN-SUFFIX,entrust.cn
 DOMAIN-SUFFIX,entrust.com
 DOMAIN-SUFFIX,entrust.net
 DOMAIN-SUFFIX,entrustdatacard.com
-DOMAIN-SUFFIX,envato-static.com
-DOMAIN-SUFFIX,envato.com
-DOMAIN-SUFFIX,envatousercontent.com
 DOMAIN-SUFFIX,envybox.company
 DOMAIN-SUFFIX,envybox.family
 DOMAIN-SUFFIX,envybox.io
@@ -8476,7 +8468,6 @@ DOMAIN-SUFFIX,greenplum.net
 DOMAIN-SUFFIX,greenvpn.net
 DOMAIN-SUFFIX,greginhollywood.com
 DOMAIN-SUFFIX,grindr.com
-DOMAIN-SUFFIX,grokipedia.com
 DOMAIN-SUFFIX,grooby.com
 DOMAIN-SUFFIX,ground.news
 DOMAIN-SUFFIX,group-ib.ae
@@ -8959,7 +8950,6 @@ DOMAIN-SUFFIX,heydouga.com
 DOMAIN-SUFFIX,heyuedi.com
 DOMAIN-SUFFIX,heywire.com
 DOMAIN-SUFFIX,heyzo.com
-DOMAIN-SUFFIX,hf.space
 DOMAIN-SUFFIX,hg.cool
 DOMAIN-SUFFIX,hgamer.pro
 DOMAIN-SUFFIX,hh-content.com
@@ -11376,7 +11366,6 @@ DOMAIN-SUFFIX,livejournal.net
 DOMAIN-SUFFIX,liveleak.com
 DOMAIN-SUFFIX,livemint.com
 DOMAIN-SUFFIX,livemodels.co
-DOMAIN-SUFFIX,liveperson.net
 DOMAIN-SUFFIX,liveprivates.com
 DOMAIN-SUFFIX,liverail.com
 DOMAIN-SUFFIX,liverail.tv
@@ -11509,7 +11498,6 @@ DOMAIN-SUFFIX,lowergiseries.com
 DOMAIN-SUFFIX,lowiro.com
 DOMAIN-SUFFIX,lp99.pw
 DOMAIN-SUFFIX,lpsg.com
-DOMAIN-SUFFIX,lpsnmedia.net
 DOMAIN-SUFFIX,lputil.com
 DOMAIN-SUFFIX,lqpjw.cyou
 DOMAIN-SUFFIX,lrfdsoftware.com
@@ -12763,7 +12751,6 @@ DOMAIN-SUFFIX,mozgcp.net
 DOMAIN-SUFFIX,mozilla-europe.org
 DOMAIN-SUFFIX,mozilla-hispano.org
 DOMAIN-SUFFIX,mozilla-mexico.org
-DOMAIN-SUFFIX,mozilla.ai
 DOMAIN-SUFFIX,mozilla.com
 DOMAIN-SUFFIX,mozilla.community
 DOMAIN-SUFFIX,mozilla.cz
@@ -12870,7 +12857,6 @@ DOMAIN-SUFFIX,musashinobank.co.jp
 DOMAIN-SUFFIX,muscache.com
 DOMAIN-SUFFIX,muscdn.com
 DOMAIN-SUFFIX,musclegirlflix.com
-DOMAIN-SUFFIX,muse.ai
 DOMAIN-SUFFIX,mushroomtrack.com
 DOMAIN-SUFFIX,mushymush.tv
 DOMAIN-SUFFIX,musicbay.net
@@ -14194,7 +14180,6 @@ DOMAIN-SUFFIX,ootbstudio.co.kr
 DOMAIN-SUFFIX,op.gg
 DOMAIN-SUFFIX,op7979.com
 DOMAIN-SUFFIX,opac-project.eu
-DOMAIN-SUFFIX,openai.org
 DOMAIN-SUFFIX,openamt.com
 DOMAIN-SUFFIX,openapiplatform.com
 DOMAIN-SUFFIX,openapiservice.com
@@ -14349,7 +14334,6 @@ DOMAIN-SUFFIX,oxfordscholarship.com
 DOMAIN-SUFFIX,oxfordwesternmusic.com
 DOMAIN-SUFFIX,oxlife.co
 DOMAIN-SUFFIX,oyeloca.com
-DOMAIN-SUFFIX,oystermercury.top
 DOMAIN-SUFFIX,ozeex.com
 DOMAIN-SUFFIX,ozodi.org
 DOMAIN-SUFFIX,ozodlik.org
@@ -14760,7 +14744,6 @@ DOMAIN-SUFFIX,placemyad.com.au
 DOMAIN-SUFFIX,placesdocs.com
 DOMAIN-SUFFIX,planetminecraft.com
 DOMAIN-SUFFIX,planetsuzy.org
-DOMAIN-SUFFIX,plannotator.ai
 DOMAIN-SUFFIX,plansondemand.com
 DOMAIN-SUFFIX,plantsvszombies2.com
 DOMAIN-SUFFIX,plasma-mobile.org
@@ -18018,7 +18001,6 @@ DOMAIN-SUFFIX,thelittleslush.com
 DOMAIN-SUFFIX,theman.in
 DOMAIN-SUFFIX,themarvelexperiencetour.com
 DOMAIN-SUFFIX,themathsfactor.com
-DOMAIN-SUFFIX,themeforest.net
 DOMAIN-SUFFIX,themercury.com.au
 DOMAIN-SUFFIX,themessengeradelaide.com.au
 DOMAIN-SUFFIX,themilfmovies.com
@@ -19286,7 +19268,6 @@ DOMAIN-SUFFIX,viacomcbspressexpress.com
 DOMAIN-SUFFIX,viber.co
 DOMAIN-SUFFIX,viber.com
 DOMAIN-SUFFIX,viber.me
-DOMAIN-SUFFIX,vibes.ai
 DOMAIN-SUFFIX,victimsofcommunism.org
 DOMAIN-SUFFIX,vid.me
 DOMAIN-SUFFIX,vidble.com
@@ -25114,11 +25095,6 @@ USER-AGENT,Roam*
 USER-AGENT,WhatsApp*
 USER-AGENT,battleroyale*
 USER-AGENT,hearthstone*
-DOMAIN,anthropic-com.ghost.io
-DOMAIN,browser-intake-us5-datadoghq.com
-DOMAIN-SUFFIX,grep.app
-DOMAIN-SUFFIX,zed.dev
-DOMAIN-SUFFIX,v0.app
 DOMAIN-SUFFIX,1byte.io
 DOMAIN-SUFFIX,ad.gt
 DOMAIN-SUFFIX,1rx.io
