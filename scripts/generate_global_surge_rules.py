@@ -14,7 +14,6 @@ from rule_merge import supplement, synlence_url
 # v2fly/domain-list-community (geolocation-!cn). DOMAIN-SET format.
 LOYALSOLDIER_PROXY_URL = "https://raw.githubusercontent.com/Loyalsoldier/surge-rules/release/proxy.txt"
 REPO_ROOT = Path(__file__).resolve().parents[1]
-GLOBAL_FEEDS = ("Global", "Proxy", "ProxyGFWlist", "GFW", "Geolocation")
 OUTPUT = REPO_ROOT / "Global.list"
 # blackmatrix7/ios_rule_script was archived on 2026-11-28. Its final Global
 # list (frozen copy) adds ~3,500 long-tail domains, so merge it too.
@@ -1116,7 +1115,7 @@ def main() -> None:
     add_rules(BLACKMATRIX_GLOBAL.read_text(), seen, rules)
     add_rules(GLOBAL_EXTENSION_RULES, seen, rules)
 
-    rules = supplement(rules, *(fetch_text(synlence_url(name)) for name in GLOBAL_FEEDS))
+    rules = supplement(rules, fetch_text(synlence_url("Global")))
     OUTPUT.write_text("\n".join([f"# 规则数量: {len(rules)}"] + rules) + "\n")
 
 

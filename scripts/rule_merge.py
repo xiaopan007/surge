@@ -37,13 +37,6 @@ def merge_rules(*sources: str) -> list[str]:
     return list(dict.fromkeys(rule for text in sources for rule in parse_source(text)))
 
 
-def _digit_range(match: re.Match) -> str:
-    digit, low, high = match.groups()
-    if int(low) > int(high):
-        raise ValueError(f"Invalid repetition: {match[0]}")
-    return "(?:" + digit * int(low) + (digit + "?") * (int(high) - int(low)) + ")"
-
-
 def supplement(base: list[str], *downloads: str) -> list[str]:
     merged = dict.fromkeys(base)
     for text in downloads:
@@ -56,8 +49,5 @@ def supplement(base: list[str], *downloads: str) -> list[str]:
             # separator. Limit the remainder of the label to 62 characters.
             if rule.startswith("URL-REGEX,^https?://[a-z]("):
                 rule = rule.replace("[a-z0-9-]{0,61}[a-z0-9]", "(?![a-z0-9-]{63})[a-z0-9-]*[a-z0-9]")
-            # Expand short digit ranges in Geolocation without CSV commas.
-            if rule.startswith("URL-REGEX,") and rule.count(",") > 1:
-                rule = re.sub(r"(\[\d-\d\])\{(\d),(\d)\}", _digit_range, rule)
             merged[rule] = None
     return list(merged)
