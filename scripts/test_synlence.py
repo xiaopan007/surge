@@ -38,6 +38,29 @@ IP-CIDR,10.0.0.0/8"""
                 url = "http://" + "x" * n + tail
                 self.assertEqual(bool(re.match(source[10:], url)), bool(re.match(result[10:], url)))
 
+    def test_global_sources(self):
+        import generate_global_surge_rules as g
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            output = Path(tmp) / "Global.list"
+            feeds = ("Global", "Proxy", "ProxyGFWlist", "GFW", "Geolocation")
+            data = {synlence_url(n): f"DOMAIN,{n.lower()}.example\nDOMAIN,shared.example" for n in feeds}
+            data[g.LOYALSOLDIER_PROXY_URL] = "shared.example"
+            with patch.object(g, "OUTPUT", output), patch.object(g, "fetch_text", side_effect=data.__getitem__):
+                g.main()
+            rules = parse_source(output.read_text())
+            for name in (*feeds, "shared"):
+                self.assertEqual(rules.count(f"DOMAIN,{name.lower()}.example"), 1)
+
+    def test_digit_ranges(self):
+        for pattern in ("[1-9]{0,2}", "[0-9]{3,4}", "([0-9]{0,3})?"):
+            rule, = supplement([], "URL-REGEX," + pattern)
+            self.assertEqual(rule.count(","), 1)
+            for n in range(7):
+                for digit in "01":
+                    value = digit * n
+                    self.assertEqual(bool(re.fullmatch(pattern, value)), bool(re.fullmatch(rule[10:], value)))
+
     def test_all_categories(self):
         from tempfile import TemporaryDirectory
         with TemporaryDirectory() as tmp:
@@ -49,7 +72,9 @@ IP-CIDR,10.0.0.0/8"""
             names = {s.output: (Path(s.output).stem,) for s in SERVICES}
             names.update(LOCAL)
             for filename, feeds in names.items():
-                self.assertEqual(tuple(n.lower() for n in feeds), (Path(filename).stem.lower(),))
+                self.assertEqual(feeds[0].lower(), Path(filename).stem.lower())
+            self.assertEqual(names["Lan.list"], ("Lan", "LocalLan"))
+            self.assertEqual(names["direct.list"], ("Direct", "Acceleratedirectsites", "Publicdirectcdn"))
             downloads = {
                 synlence_url(name): f"DOMAIN,{name.lower()}.example\nDOMAIN-SUFFIX,example"
                 for feeds in names.values() for name in feeds
