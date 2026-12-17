@@ -1,22 +1,27 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import ipaddress
+import json
+import os
 import sys
-import time
 import urllib.error
-import urllib.request
+import re
 from pathlib import Path
 
+from generate_global_surge_rules import RuleCoverage, fetch_text, normalize_rule
 
+# Domain sources: OnePiece Studio / merry and SynlenceLab / SynlenceRule (GPL-3.0).
+SYNLENCE_URL = "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Surge/AI/AI.list"
 MERRY_AI_URL = "https://raw.githubusercontent.com/onepiece-studio/merry/refs/heads/main/Surge/AI.list"
 # Sukka's AI IP list: ChatGPT Voice server IPs from OpenAI's published
 # chatgpt-voice.json, plus AI provider ASNs. Voice calls connect by IP, so
 # domain rules alone miss them. Mirror of https://ruleset.skk.moe/List/ip/ai.conf
 SUKKA_AI_IP_URL = "https://raw.githubusercontent.com/SukkaLab/ruleset.skk.moe/master/List/ip/ai.conf"
+VOICE_URL = "https://openai.com/chatgpt-voice.json"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 AI_OUTPUT = REPO_ROOT / "AI.list"
-MAX_FETCH_ATTEMPTS = 4
-RETRYABLE_HTTP_STATUS = {403, 429, 500, 502, 503, 504}
+SCOPE = REPO_ROOT / "sources" / "ai-domains.txt"
 
 # onepiece-studio/merry keeps a curated list of mainstream overseas AI services
 # with precise hosts. Append a few AI services it does not cover.
@@ -36,7 +41,7 @@ EXTRA_RULES = [
     "DOMAIN,pplx-res.cloudinary.com",
     # Civitai
     "DOMAIN-SUFFIX,civitai.com",
-    # Apple Intelligence: region check, Private Cloud Compute relays and
+    # Apple Intelligence: Private Cloud Compute relays and
     # ChatGPT extension.
     # Kept out of Apple.list by generate_service_surge_rules.py.
     "DOMAIN,apple-relay.apple.com",
@@ -44,7 +49,6 @@ EXTRA_RULES = [
     "DOMAIN,apple-relay.fastly-edge.com",
     "DOMAIN,apple-relay.akamaized.net",
     "DOMAIN,apple-relay.mask.apple-dns.net",
-    "DOMAIN,gspe1-ssl.ls.apple.com",
     "DOMAIN,cp4.cloudflare.com",
     "DOMAIN-SUFFIX,apple-carry-relay.cloudflare.com",
     "DOMAIN-SUFFIX,pcc.apple.com",
@@ -52,95 +56,104 @@ EXTRA_RULES = [
     "DOMAIN-SUFFIX,ropes.apple.com",
 ]
 
-EXCLUDED_EXACT_VALUES = {
-    # iCloud/CloudKit sync should stay out of AI policy groups.
-    "gateway.icloud.com",
-}
-
-EXCLUDED_TREE_SUFFIXES = {
-    "apple-cloudkit.com",
-    "icloud-content.com",
-    "icloud-content.com.cn",
-    "icloud.com",
-    "icloud.com.cn",
-}
-
-IP_RULE_PREFIXES = ("IP-CIDR,", "IP-CIDR6,", "IP-ASN,")
-RULE_OPTIONS = {"extended-matching", "no-resolve"}
-
-
-def fetch_text(url: str) -> str:
-    request = urllib.request.Request(
-        url,
-        headers={"User-Agent": "xiaopan007-surge-ai-builder"},
-    )
-    for attempt in range(1, MAX_FETCH_ATTEMPTS + 1):
-        try:
-            with urllib.request.urlopen(request, timeout=30) as response:
-                return response.read().decode("utf-8")
-        except urllib.error.HTTPError as error:
-            if error.code not in RETRYABLE_HTTP_STATUS:
-                raise
-            last_error = error
-        except (TimeoutError, urllib.error.URLError) as error:
-            last_error = error
-
-        if attempt < MAX_FETCH_ATTEMPTS:
-            delay = 2 ** (attempt - 1)
-            print(
-                f"Fetch attempt {attempt} failed for {url}; retrying in {delay}s",
-                file=sys.stderr,
-            )
-            time.sleep(delay)
-
-    raise RuntimeError(
-        f"Failed to fetch {url} after {MAX_FETCH_ATTEMPTS} attempts"
-    ) from last_error
+# Bind wildcard matches to the actual host suffix, including for HTTPS without MITM.
+HOST_PATTERNS = [
+    "DOMAIN,aiplatform.googleapis.com",
+    "DOMAIN-WILDCARD,*-aiplatform.googleapis.com",
+    "DOMAIN-WILDCARD,chatgpt-async-webps-prod-*-*.webpubsub.azure.com",
+]
+# Claude inbound ranges only. Do not merge broader outbound ranges or hosting ASNs.
+# https://platform.claude.com/docs/en/api/ip-addresses
+CLAUDE_IPS = [
+    "IP-CIDR,160.79.104.0/23,no-resolve",
+    "IP-CIDR,153.61.224.0/22,no-resolve",
+    "IP-CIDR6,2607:6bc0::/48,no-resolve",
+]
+HOST = re.compile(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+")
 
 
-def normalize_rule(raw_line: str) -> str | None:
-    line = raw_line.strip()
-    if not line or line.startswith("#"):
-        return None
-
-    parts = [part.strip() for part in line.split(",")]
-    while parts and parts[-1].lower() in RULE_OPTIONS:
-        parts.pop()
-    line = ",".join(parts)
-
-    rule_type = parts[0].upper() if parts else ""
-    rule_value = parts[1].lower() if len(parts) > 1 else ""
-    if rule_value in EXCLUDED_EXACT_VALUES:
-        return None
-    if any(rule_value == suffix or rule_value.endswith(f".{suffix}") for suffix in EXCLUDED_TREE_SUFFIXES):
-        return None
-    if line.startswith(IP_RULE_PREFIXES) and not line.lower().endswith(",no-resolve"):
-        line = f"{line},no-resolve"
-
-    return line
+def domain_rules(text: str) -> list[str]:
+    result = []
+    for raw in text.splitlines():
+        if not raw.strip().upper().startswith(("DOMAIN,", "DOMAIN-SUFFIX,")):
+            continue
+        rule = normalize_rule(raw)
+        if not rule or not HOST.fullmatch(rule.partition(",")[2]):
+            raise ValueError(f"Invalid domain rule: {raw!r}")
+        result.append(rule)
+    return result
 
 
-def write_ruleset(path: Path, rules: list[str]) -> None:
-    path.write_text("\n".join([f"# 规则数量: {len(rules)}"] + rules) + "\n")
+def merge_domains(merry: str, synlence: str) -> tuple[list[str], list[str]]:
+    scope = RuleCoverage([
+        ("DOMAIN-SUFFIX," + line[1:] if line.startswith(".") else "DOMAIN," + line)
+        for line in SCOPE.read_text().splitlines() if line and not line.startswith("#")
+    ])
+    accepted = []
+    rejected = set()
+    for name, text in (("merry", merry), ("SynlenceLab", synlence)):
+        candidates = domain_rules(text)
+        if len(set(candidates)) < 50 or "DOMAIN-SUFFIX,openai.com" not in candidates:
+            raise ValueError(f"{name}: incomplete AI list")
+        for rule in candidates:
+            host = rule.partition(",")[2]
+            if scope.covers(rule):
+                accepted.append(rule)
+            elif host in scope.exact:
+                # Never expand a shared provider's exact host to all subdomains.
+                accepted.append("DOMAIN," + host)
+            else:
+                rejected.add(host)
+    merged = list(dict.fromkeys(accepted + EXTRA_RULES + HOST_PATTERNS))
+    coverage = RuleCoverage(merged)
+    return [r for r in merged if not coverage.covers_strictly(r)], sorted(rejected)
+
+
+def voice_networks() -> set[ipaddress.IPv4Network]:
+    # Some CI runners cannot reach openai.com. Keep the existing mirror usable.
+    try:
+        data = json.loads(fetch_text(VOICE_URL))
+    except (RuntimeError, urllib.error.URLError, json.JSONDecodeError) as error:
+        print(f"Voice feed unavailable, using Sukka: {error}", file=sys.stderr)
+        return set()
+    networks = {ipaddress.IPv4Network(entry["ipv4Prefix"]) for entry in data["prefixes"]}
+    if len(networks) < 100 or any(not n.is_global or n.prefixlen < 24 for n in networks):
+        raise ValueError("Unexpected ChatGPT Voice feed")
+    return networks
+
+
+def ip_rules(text: str) -> list[str]:
+    # Synlence also contains shared hosting IPs. Keep its IP rules out.
+    networks = set()
+    for line in text.splitlines():
+        if line.startswith("IP-CIDR,"):
+            network = ipaddress.IPv4Network(line.split(",")[1])
+            if not network.is_global or network.prefixlen < 24:
+                raise ValueError(f"Unexpected voice network: {network}")
+            networks.add(network)
+    if len(networks) < 100:
+        raise ValueError("Incomplete Sukka voice list")
+    official = voice_networks()
+    if official:
+        if set(ipaddress.collapse_addresses(networks)) != set(ipaddress.collapse_addresses(official)):
+            print("Voice feeds differ, using current OpenAI prefixes", file=sys.stderr)
+            networks = official
+    voice = [f"IP-CIDR,{net},no-resolve" for net in ipaddress.collapse_addresses(networks)]
+    return CLAUDE_IPS + voice + ["IP-ASN,399358,no-resolve"]
 
 
 def main() -> None:
-    seen: set[str] = set()
-    rules: list[str] = []
+    domains, skipped = merge_domains(fetch_text(MERRY_AI_URL), fetch_text(SYNLENCE_URL))
+    ips = ip_rules(fetch_text(SUKKA_AI_IP_URL))
+    rules = domains + ips
+    report = f"AI: {len(domains)} host rules, {len(ips)} IP/ASN rules. Outside reviewed scope:\n"
+    report += "\n".join(f"- `{host}`" for host in skipped)
+    print(report)
+    if os.getenv("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+            print(report, file=out)
+    AI_OUTPUT.write_text("\n".join([f"# 规则数量: {len(rules)}"] + rules) + "\n")
 
-    sukka_ip_lines = [
-        line
-        for line in fetch_text(SUKKA_AI_IP_URL).splitlines()
-        if line.strip().startswith(IP_RULE_PREFIXES)
-    ]
-    raw_lines = fetch_text(MERRY_AI_URL).splitlines() + EXTRA_RULES + sukka_ip_lines
-    for raw_line in raw_lines:
-        rule = normalize_rule(raw_line)
-        if rule and rule not in seen:
-            seen.add(rule)
-            rules.append(rule)
-
-    write_ruleset(AI_OUTPUT, rules)
 
 if __name__ == "__main__":
     main()
