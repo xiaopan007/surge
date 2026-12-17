@@ -4,9 +4,10 @@ from __future__ import annotations
 from pathlib import Path
 
 from generate_global_surge_rules import fetch_text
+from rule_merge import merge_rules, synlence_url
 
 # Domain sources: OnePiece Studio / merry and SynlenceLab / SynlenceRule (GPL-3.0).
-SYNLENCE_URL = "https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Surge/AI/AI.list"
+SYNLENCE_URL = synlence_url("AI")
 MERRY_AI_URL = "https://raw.githubusercontent.com/onepiece-studio/merry/refs/heads/main/Surge/AI.list"
 # Sukka's AI IP list: ChatGPT Voice server IPs from OpenAI's published
 # chatgpt-voice.json, plus AI provider ASNs. Voice calls connect by IP, so
@@ -54,35 +55,6 @@ HOST_PATTERNS = [
     "DOMAIN-WILDCARD,*-aiplatform.googleapis.com",
     "DOMAIN-WILDCARD,chatgpt-async-webps-prod-*-*.webpubsub.azure.com",
 ]
-
-
-def parse_source(text: str) -> list[str]:
-    rules = []
-    for raw in text.lstrip("\ufeff").splitlines():
-        line = raw.strip()
-        if not line or line.startswith(("#", ";", "//")):
-            continue
-        kind, sep, value = line.partition(",")
-        if not sep or not value.strip() or not kind.strip().replace("-", "").isalnum():
-            raise ValueError(f"Malformed Surge rule: {line!r}")
-        kind = kind.strip().upper()
-        value = value.strip()
-        if kind in {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD", "DOMAIN-WILDCARD"}:
-            value = value.lower()
-        if kind in {"IP-CIDR", "IP-CIDR6", "IP-ASN"}:
-            parts = [part.strip() for part in value.split(",")]
-            if "no-resolve" not in [part.lower() for part in parts]:
-                parts.append("no-resolve")
-            value = ",".join(parts)
-        rules.append(f"{kind},{value}")
-    if not rules:
-        raise ValueError("Empty Surge source")
-    return rules
-
-
-def merge_rules(*sources: str) -> list[str]:
-    # Keep the first occurrence. Overlap is not equality.
-    return list(dict.fromkeys(rule for text in sources for rule in parse_source(text)))
 
 
 def main() -> None:

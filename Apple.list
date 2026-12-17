@@ -1,4 +1,4 @@
-# 规则数量: 1613
+# 规则数量: 1637
 DOMAIN-SUFFIX,appleswift.com
 DOMAIN-SUFFIX,swift.org
 DOMAIN-SUFFIX,swiftui.cn
@@ -1612,3 +1612,27 @@ PROCESS-NAME,com.apple.geod
 PROCESS-NAME,Music
 PROCESS-NAME,LookupViewService
 PROCESS-NAME,TV
+DOMAIN-SUFFIX,apple-events.akamaized.net
+DOMAIN-SUFFIX,apple.com.edgekey.net
+DOMAIN-SUFFIX,appleworldwidedeveloper.hb-api.omtrdc.net
+DOMAIN-SUFFIX,appleworldwidedeveloper.sc.omtrdc.net
+DOMAIN-SUFFIX,beatselectronicsllc.tt.omtrdc.net
+DOMAIN-SUFFIX,digicert.cn
+DOMAIN-SUFFIX,e16991.b.akamaiedge.net
+DOMAIN-SUFFIX,p-events-delivery.akamaized.net
+DOMAIN-WILDCARD,*-content.icloud.com.cn
+DOMAIN-WILDCARD,apple.*
+DOMAIN-WILDCARD,apple.com.*
+DOMAIN-WILDCARD,appleworldwidedeveloper.*.net
+DOMAIN-WILDCARD,imac.*
+DOMAIN-WILDCARD,init*.push-apple.com.akadns.net
+DOMAIN-WILDCARD,init*.push.apple.com
+DOMAIN-WILDCARD,ipad.*
+DOMAIN-WILDCARD,ipadair.*
+DOMAIN-WILDCARD,ipadmini.*
+DOMAIN-WILDCARD,iphone.*
+DOMAIN-WILDCARD,ipod.*
+DOMAIN-WILDCARD,macbook.*
+DOMAIN-WILDCARD,macbookair.*
+DOMAIN-WILDCARD,macbookpro.*
+IP-CIDR6,2a01:b747::/32,no-resolve

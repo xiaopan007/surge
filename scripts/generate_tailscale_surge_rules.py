@@ -4,6 +4,9 @@ import json
 import urllib.request
 from pathlib import Path
 
+from generate_global_surge_rules import fetch_text
+from rule_merge import supplement, synlence_url
+
 
 DERP_MAP_URL = "https://controlplane.tailscale.com/derpmap/default"
 OUTPUT = Path(__file__).resolve().parents[1] / "tailscale.list"
@@ -53,6 +56,7 @@ def main() -> None:
     rules.extend(f"IP-CIDR,{ip}/32,no-resolve" for ip in sorted(ipv4, key=ip_sort_key))
     rules.extend(f"IP-CIDR6,{ip}/128,no-resolve" for ip in sorted(ipv6, key=ip_sort_key))
 
+    rules = supplement(rules, fetch_text(synlence_url("Tailscale")))
     OUTPUT.write_text("\n".join([f"# 规则数量: {len(rules)}"] + rules) + "\n")
 
 

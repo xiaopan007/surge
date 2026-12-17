@@ -7,6 +7,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from rule_merge import supplement, synlence_url
+
 
 # Main source: Loyalsoldier/surge-rules, rebuilt daily from
 # v2fly/domain-list-community (geolocation-!cn). DOMAIN-SET format.
@@ -1194,6 +1196,7 @@ def main() -> None:
         earlier = RuleCoverage(parse_rules(read_ruleset(url)))
         rules = [rule for rule in rules if not earlier.covers(rule)]
 
+    rules = supplement(rules, fetch_text(synlence_url("Global")))
     OUTPUT.write_text("\n".join([f"# 规则数量: {len(rules)}"] + rules) + "\n")
 
 

@@ -3,6 +3,7 @@ import unittest
 from unittest.mock import patch
 
 import generate_ai_surge_rules as ai
+from rule_merge import parse_source
 
 
 class MergeTests(unittest.TestCase):
@@ -30,7 +31,7 @@ class MergeTests(unittest.TestCase):
         header, *rules = output.write_text.call_args.args[0].splitlines()
         expected = set(ai.EXTRA_RULES + ai.HOST_PATTERNS)
         for source in fixtures.values():
-            expected.update(ai.parse_source(source))
+            expected.update(parse_source(source))
         self.assertEqual(set(rules), expected)
         self.assertEqual(len(rules), len(expected))
         self.assertEqual(header, f"# 规则数量: {len(rules)}")

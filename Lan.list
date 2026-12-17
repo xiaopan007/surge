@@ -1,12 +1,4 @@
-# NAME: Lan
-# AUTHOR: blackmatrix7
-# REPO: https://github.com/blackmatrix7/ios_rule_script
-# UPDATED: 2026-10-20 05:59:47
-# DOMAIN: 9
-# DOMAIN-SUFFIX: 115
-# IP-CIDR: 14
-# IP-CIDR6: 4
-# TOTAL: 142
+# 规则数量: 175
 DOMAIN,asusrouter.com
 DOMAIN,instant.arubanetworks.com
 DOMAIN,local.adguard.org
@@ -149,3 +141,36 @@ IP-CIDR6,::/127,no-resolve
 IP-CIDR6,fc00::/7,no-resolve
 IP-CIDR6,fe80::/10,no-resolve
 IP-CIDR6,ff00::/8,no-resolve
+DOMAIN,miwifi.com
+DOMAIN,routerlogin.com
+DOMAIN,tplogin.cn
+DOMAIN,www.miwifi.com
+DOMAIN,www.routerlogin.com
+DOMAIN-SUFFIX,example
+DOMAIN-SUFFIX,internal
+DOMAIN-SUFFIX,invalid
+DOMAIN-SUFFIX,lan
+DOMAIN-SUFFIX,local
+DOMAIN-SUFFIX,localdomain
+DOMAIN-SUFFIX,localhost
+DOMAIN-SUFFIX,test
+URL-REGEX,^https?://[a-z]((?![a-z0-9-]{63})[a-z0-9-]*[a-z0-9])?(?::\d+)?(?:/|$)
+DOMAIN-SUFFIX,0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.ip6.arpa
+DOMAIN-SUFFIX,0.in-addr.arpa
+DOMAIN-SUFFIX,foo.com
+DOMAIN-SUFFIX,ip6-localhost
+DOMAIN-SUFFIX,ip6-loopback
+IP-CIDR6,100::/64,no-resolve
+IP-CIDR6,2001:db8::/32,no-resolve
+PROCESS-NAME,shadowsocks-win.exe
+PROCESS-NAME,shadowsocksr-win.exe
+PROCESS-NAME,simple-obfs.exe
+PROCESS-NAME,ss-local.exe
+PROCESS-NAME,ssr-local.exe
+PROCESS-NAME,stairspeedtest.exe
+PROCESS-NAME,trojan.exe
+PROCESS-NAME,v2ctl.exe
+PROCESS-NAME,v2ray-plugin.exe
+PROCESS-NAME,v2ray.exe
+PROCESS-NAME,verge-mihomo-alpha.exe
+PROCESS-NAME,verge-mihomo.exe

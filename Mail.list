@@ -1,4 +1,4 @@
-# 规则数量: 9
+# 规则数量: 14
 DOMAIN,imap-mail.outlook.com
 DOMAIN,imap.gmail.com
 DOMAIN,pop.gmail.com
@@ -8,3 +8,8 @@ DOMAIN,smtp.office365.com
 DOMAIN-SUFFIX,apple.imap.mail.yahoo.com
 DOMAIN-SUFFIX,apple.smtp.mail.yahoo.com
 DOMAIN-SUFFIX,m.hotmail.com
+DOMAIN,apple.imap.mail.yahoo.com
+DOMAIN,apple.smtp.mail.yahoo.com
+DOMAIN,outlook.office365.com
+DOMAIN-SUFFIX,imap.yandex.com
+DOMAIN-SUFFIX,smtp.yandex.com

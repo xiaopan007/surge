@@ -18,15 +18,18 @@ jobs:
       - name: Generate rules
         run: python3 scripts/generate_service_surge_rules.py
 
+      - name: Verify merges and prior routes
+        run: python3 scripts/test_synlence.py
+
       - name: Commit changes
         run: |
-          if git diff --quiet -- YouTube.list Google.list Telegram.list PayPal.list Microsoft.list Apple.list; then
+          if git diff --quiet -- YouTube.list Google.list Telegram.list PayPal.list Microsoft.list Apple.list Lan.list Download.list Mail.list WeChat.list direct.list; then
             echo "Service rules are already up to date"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add YouTube.list Google.list Telegram.list PayPal.list Microsoft.list Apple.list
+          git add YouTube.list Google.list Telegram.list PayPal.list Microsoft.list Apple.list Lan.list Download.list Mail.list WeChat.list direct.list
           git commit -m "Update service Surge rules"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push

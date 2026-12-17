@@ -9,13 +9,15 @@ Each list merges:
     in sources/blackmatrix7/), which also carries IP, process-name and
     user-agent rules that v2fly does not have;
   * extra sources noted per service below.
-Rules that a broader rule in the same list already matches are dropped.
+The base lists retain their original coverage reduction. Synlence additions
+use exact deduplication, with prior ownership for conflicting routes.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from rule_merge import parse_source, supplement, synlence_url
 from generate_global_surge_rules import (
     IP_RULE_PREFIXES,
     RuleCoverage,
@@ -143,13 +145,69 @@ def build(service: Service, v2fly: V2flyData) -> list[str]:
     return [rule for rule in rules if not coverage.covers_strictly(rule)]
 
 
+# Keep the hand-maintained base separate so upstream removals propagate.
+LOCAL = {
+    "direct.list": ("Direct",),
+    "Lan.list": ("Lan", "LocalLan"),
+    "Download.list": ("Download",),
+    "Mail.list": ("Mail",),
+    "WeChat.list": ("WeChat",),
+}
+SERVICE_FEEDS = {"Apple", "Google", "Telegram", "Microsoft"}
+
+
+def conflicts(rule: str, owner: RuleCoverage) -> bool:
+    kind, _, host = rule.partition(",")
+    if kind in {"DOMAIN", "DOMAIN-SUFFIX", "DOMAIN-KEYWORD"}:
+        if owner.covers("DOMAIN," + host):
+            return True
+        if kind == "DOMAIN-KEYWORD":
+            return any(host in value for value in owner.exact | owner.suffixes)
+        if kind == "DOMAIN-SUFFIX":
+            return any(value.endswith("." + host) for value in owner.exact | owner.suffixes)
+    return rule in owner.rules
+
+
+def add_feeds(base: list[str], names: tuple[str, ...], owner=None) -> list[str]:
+    merged = supplement(base, *(fetch_text(synlence_url(name)) for name in names))
+    if owner is None:
+        return merged
+    # A rule already matched by this group cannot steal a later group's traffic.
+    original = RuleCoverage(base)
+    return [r for r in merged if original.covers(r) or not conflicts(r, owner)]
+
+
 def main() -> None:
     v2fly = V2flyData()
+    outputs = {}
+    global_rules = parse_source((REPO_ROOT / "Global.list").read_text())
+    ai = parse_source((REPO_ROOT / "AI.list").read_text())
+    # GitHub and its download hosts have historically been routed via Global.
+    github = v2fly.rules("github", set())
+    microsoft_owner = RuleCoverage(global_rules + github + ai)
     for service in SERVICES:
         rules = build(service, v2fly)
-        path = REPO_ROOT / service.output
-        path.write_text("\n".join([f"# 规则数量: {len(rules)}"] + rules) + "\n")
-        print(f"{service.output}: {len(rules)} rules")
+        name = Path(service.output).stem
+        if name in SERVICE_FEEDS:
+            owner = microsoft_owner if name == "Microsoft" else None
+            rules = add_feeds(rules, (name,), owner)
+        outputs[service.output] = rules
+
+    # New early DIRECT rules must not override existing service assignments.
+    protected = ai + global_rules
+    for rules in outputs.values():
+        protected.extend(rules)
+    for filename in ("Mail.list", "WeChat.list"):
+        protected.extend(parse_source((REPO_ROOT / "sources" / "local" / filename).read_text()))
+    direct_owner = RuleCoverage(protected)
+    for filename, feeds in LOCAL.items():
+        base = parse_source((REPO_ROOT / "sources" / "local" / filename).read_text())
+        owner = direct_owner if filename in {"direct.list", "Lan.list"} else None
+        outputs[filename] = add_feeds(base, feeds, owner)
+
+    for filename, rules in outputs.items():
+        (REPO_ROOT / filename).write_text("\n".join([f"# 规则数量: {len(rules)}"] + rules) + "\n")
+        print(f"{filename}: {len(rules)} rules")
 
 
 if __name__ == "__main__":
