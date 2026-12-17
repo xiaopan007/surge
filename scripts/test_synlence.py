@@ -48,6 +48,8 @@ IP-CIDR,10.0.0.0/8"""
                 (local / filename).write_text("DOMAIN-KEYWORD,example")
             names = {s.output: (Path(s.output).stem,) for s in SERVICES}
             names.update(LOCAL)
+            for filename, feeds in names.items():
+                self.assertEqual(tuple(n.lower() for n in feeds), (Path(filename).stem.lower(),))
             downloads = {
                 synlence_url(name): f"DOMAIN,{name.lower()}.example\nDOMAIN-SUFFIX,example"
                 for feeds in names.values() for name in feeds

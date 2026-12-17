@@ -5,7 +5,7 @@
 | 生成器 | 接入的上游分类 |
 |---|---|
 | generate_ai_surge_rules.py | AI，见 [AI 维护说明](AI.md) |
-| generate_service_surge_rules.py | Apple、Google、Microsoft、YouTube、PayPal、Telegram、Direct、Download、Mail、WeChat、Lan。Lan 继续合入 LocalLan |
+| generate_service_surge_rules.py | Apple、Google、Microsoft、YouTube、PayPal、Telegram、Direct、Download、Mail、WeChat、Lan |
 | generate_global_surge_rules.py | Global |
 | generate_tailscale_surge_rules.py | Tailscale，保留官方 DERP 动态列表 |
 
@@ -13,6 +13,6 @@
 
 ## 配置中的分流顺序
 
-[仓库配置](../surge-peizhi.conf) 在 Direct 前将苹果地区检测主机交给 AI。AI 和 Microsoft 之间引用 Synlence 的完整 GitHub 分类，指定 Global。GitHub API 与 Copilot 已命中 AI 的请求仍由 AI 处理。其他重叠条目按配置顺序生效。
+[仓库配置](../surge-peizhi.conf) 在 Direct 前将苹果地区检测主机交给 AI。不引入其他分类，也不为其他分类单独新增分流。其他重叠条目按配置顺序生效。
 
-如果设备只订阅各个列表而使用独立配置，需要同步这两处顺序才能得到相同路由。测试命令为 `python3 -m unittest discover -s scripts -p 'test_*.py'`。
+如果设备只订阅各个列表而使用独立配置，需要同步这处顺序才能得到相同路由。测试命令为 `python3 -m unittest discover -s scripts -p 'test_*.py'`。

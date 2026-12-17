@@ -97,7 +97,7 @@ def build(service: Service, v2fly: V2flyData) -> list[str]:
 # Keep the hand-maintained base separate so upstream removals propagate.
 LOCAL = {
     "direct.list": ("Direct",),
-    "Lan.list": ("Lan", "LocalLan"),
+    "Lan.list": ("Lan",),
     "Download.list": ("Download",),
     "Mail.list": ("Mail",),
     "WeChat.list": ("WeChat",),
