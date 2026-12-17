@@ -73,7 +73,7 @@ IP-CIDR,10.0.0.0/8"""
             names.update(LOCAL)
             for filename, feeds in names.items():
                 self.assertEqual(feeds[0].lower(), Path(filename).stem.lower())
-            self.assertEqual(names["Lan.list"], ("Lan", "LocalLan"))
+            self.assertEqual(names["Lan.list"], ("Lan",))
             self.assertEqual(names["direct.list"], ("Direct", "Acceleratedirectsites", "Publicdirectcdn"))
             downloads = {
                 synlence_url(name): f"DOMAIN,{name.lower()}.example\nDOMAIN-SUFFIX,example"
