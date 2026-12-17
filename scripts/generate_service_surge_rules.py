@@ -1,14 +1,26 @@
 #!/usr/bin/env python3
-"""Merge each service's existing sources with the complete Synlence category."""
+"""Build per-service Surge rulesets (YouTube, Google, Telegram, PayPal,
+Microsoft, Apple).
+
+Each list merges:
+  * v2fly/domain-list-community (maintained, updated daily), with its
+    include: entries resolved;
+  * blackmatrix7's final list (repository archived on 2026-11-28, frozen copy
+    in sources/blackmatrix7/), which also carries IP, process-name and
+    user-agent rules that v2fly does not have;
+  * extra sources noted per service below.
+Rules that a broader rule in the same list already matches are dropped.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from rule_merge import parse_source, supplement, synlence_url
 from generate_global_surge_rules import (
     IP_RULE_PREFIXES,
+    RuleCoverage,
     fetch_text,
+    normalize_rule,
     parse_rules,
 )
 
@@ -19,6 +31,20 @@ V2FLY_DATA_URL = "https://raw.githubusercontent.com/v2fly/domain-list-community/
 # Telegram's official https://core.telegram.org/resources/cidr.txt
 SUKKA_TELEGRAM_IP_URL = "https://raw.githubusercontent.com/SukkaLab/ruleset.skk.moe/master/List/ip/telegram.conf"
 
+# Apple Intelligence hosts belong in the AI policy group (they are added by
+# generate_ai_surge_rules.py), so keep them out of Apple.list. Note: v2fly says
+# gspe1-ssl.ls.apple.com (region check) also serves eSIM region checks, China
+# Apple Maps, Apple Watch health-feature availability and Wi-Fi Calling; it is
+# routed to AI on purpose.
+APPLE_INTELLIGENCE_HOSTS = {
+    "apple-relay.apple.com",
+    "apple-relay.cloudflare.com",
+    "apple-relay.fastly-edge.com",
+    "apple-relay.akamaized.net",
+    "apple-relay.mask.apple-dns.net",
+    "gspe1-ssl.ls.apple.com",
+}
+
 
 @dataclass
 class Service:
@@ -27,6 +53,7 @@ class Service:
     blackmatrix: str
     # v2fly categories not to follow through include:
     skip_includes: set[str] = field(default_factory=set)
+    excluded_hosts: set[str] = field(default_factory=set)
     extra_ip_urls: list[str] = field(default_factory=list)
 
 
@@ -36,12 +63,14 @@ SERVICES = [
     Service("Google.list", "google", "Google.list", skip_includes={"youtube"}),
     Service("Telegram.list", "telegram", "Telegram.list", extra_ip_urls=[SUKKA_TELEGRAM_IP_URL]),
     Service("PayPal.list", "paypal", "PayPal.list"),
+    # GitHub stays in Global: direct access from mainland China is unreliable.
     Service("Microsoft.list", "microsoft", "Microsoft.list", skip_includes={"github"}),
     Service(
         "Apple.list",
         "apple",
         "Apple_All_No_Resolve.list",
         skip_includes={"apple-intelligence"},
+        excluded_hosts=APPLE_INTELLIGENCE_HOSTS,
     ),
 ]
 
@@ -83,45 +112,44 @@ class V2flyData:
         return rules
 
 
+def blackmatrix_rules(name: str) -> list[str]:
+    rules = parse_rules((BLACKMATRIX_DIR / name).read_text())
+    # Compound rules (OR/AND) only repeat the plain rules next to them.
+    return [rule for rule in rules if not rule.startswith(("OR,", "AND,", "NOT,"))]
+
+
+def is_excluded(rule: str, hosts: set[str]) -> bool:
+    rule_type, _, value = rule.partition(",")
+    return rule_type in {"DOMAIN", "DOMAIN-SUFFIX"} and value in hosts
+
+
 def build(service: Service, v2fly: V2flyData) -> list[str]:
     candidates = v2fly.rules(service.v2fly, service.skip_includes)
-    candidates += parse_rules((BLACKMATRIX_DIR / service.blackmatrix).read_text())
+    candidates += blackmatrix_rules(service.blackmatrix)
     for url in service.extra_ip_urls:
         candidates += [
             rule for rule in parse_rules(fetch_text(url)) if rule.startswith(IP_RULE_PREFIXES)
         ]
 
-    return list(dict.fromkeys(candidates))
+    seen: set[str] = set()
+    rules: list[str] = []
+    for candidate in candidates:
+        rule = normalize_rule(candidate)
+        if rule and rule not in seen and not is_excluded(rule, service.excluded_hosts):
+            seen.add(rule)
+            rules.append(rule)
 
-
-# Keep the hand-maintained base separate so upstream removals propagate.
-LOCAL = {
-    "direct.list": ("Direct",),
-    "Lan.list": ("Lan",),
-    "Download.list": ("Download",),
-    "Mail.list": ("Mail",),
-    "WeChat.list": ("WeChat",),
-}
-
-
-def merge_category(base: list[str], *names: str) -> list[str]:
-    return supplement(base, *(fetch_text(synlence_url(name)) for name in names))
+    coverage = RuleCoverage(rules)
+    return [rule for rule in rules if not coverage.covers_strictly(rule)]
 
 
 def main() -> None:
     v2fly = V2flyData()
-    outputs = {}
     for service in SERVICES:
-        name = Path(service.output).stem
-        outputs[service.output] = merge_category(build(service, v2fly), name)
-
-    for filename, feeds in LOCAL.items():
-        base = parse_source((REPO_ROOT / "sources" / "local" / filename).read_text())
-        outputs[filename] = merge_category(base, *feeds)
-
-    for filename, rules in outputs.items():
-        (REPO_ROOT / filename).write_text("\n".join([f"# 规则数量: {len(rules)}"] + rules) + "\n")
-        print(f"{filename}: {len(rules)} rules")
+        rules = build(service, v2fly)
+        path = REPO_ROOT / service.output
+        path.write_text("\n".join([f"# 规则数量: {len(rules)}"] + rules) + "\n")
+        print(f"{service.output}: {len(rules)} rules")
 
 
 if __name__ == "__main__":

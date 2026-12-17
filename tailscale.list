@@ -1,4 +1,4 @@
-# 规则数量: 289
+# 规则数量: 288
 DOMAIN-SUFFIX,tailscale.com
 DOMAIN-SUFFIX,ts.net
 IP-CIDR,100.64.0.0/10,no-resolve
@@ -287,4 +287,3 @@ IP-CIDR6,2c0f:edb0:0:10::b59/128,no-resolve
 IP-CIDR6,2c0f:edb0:2000:1::188/128,no-resolve
 IP-CIDR6,2c0f:edb0:2000:1::2c7/128,no-resolve
 IP-CIDR6,2c0f:edb0:2000:1::2e9/128,no-resolve
-DOMAIN-SUFFIX,tailscale.io
