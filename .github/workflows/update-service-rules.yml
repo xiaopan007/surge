@@ -18,7 +18,7 @@ jobs:
       - name: Generate rules
         run: python3 scripts/generate_service_surge_rules.py
 
-      - name: Verify merges and prior routes
+      - name: Verify whole category merging
         run: python3 scripts/test_synlence.py
 
       - name: Commit changes

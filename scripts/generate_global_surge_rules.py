@@ -18,12 +18,6 @@ OUTPUT = REPO_ROOT / "Global.list"
 # blackmatrix7/ios_rule_script was archived on 2026-11-28. Its final Global
 # list (frozen copy) adds ~3,500 long-tail domains, so merge it too.
 BLACKMATRIX_GLOBAL = REPO_ROOT / "sources" / "blackmatrix7" / "Global_All_No_Resolve.list"
-# surge-peizhi.conf matches every RULE-SET listed before Global.list first, so
-# any Global rule those sets already cover can never take effect. Read that
-# list from the config on each run and drop the covered rules.
-CONFIG = REPO_ROOT / "surge-peizhi.conf"
-OWN_RULESET_PREFIX = "https://raw.githubusercontent.com/xiaopan007/surge/refs/heads/no/"
-
 GLOBAL_EXTENSION_RULES = """\
 DOMAIN-SUFFIX,1byte.io
 DOMAIN-SUFFIX,ad.gt
@@ -1109,73 +1103,6 @@ def add_rules(text: str, seen: set[str], rules: list[str]) -> int:
     return count
 
 
-class RuleCoverage:
-    def __init__(self, rules: list[str]) -> None:
-        self.rules: set[str] = set()
-        self.exact: set[str] = set()
-        self.suffixes: set[str] = set()
-        self.keywords: list[str] = []
-        for rule in rules:
-            self.rules.add(rule)
-            rule_type, _, value = rule.partition(",")
-            if rule_type == "DOMAIN":
-                self.exact.add(value)
-            elif rule_type == "DOMAIN-SUFFIX":
-                self.suffixes.add(value)
-            elif rule_type == "DOMAIN-KEYWORD":
-                self.keywords.append(value)
-
-    def covers(self, rule: str) -> bool:
-        if rule in self.rules:
-            return True
-        rule_type, _, value = rule.partition(",")
-        if rule_type not in {"DOMAIN", "DOMAIN-SUFFIX"}:
-            return False
-        if any(keyword in value for keyword in self.keywords):
-            return True
-        if rule_type == "DOMAIN" and value in self.exact:
-            return True
-        labels = value.split(".")
-        return any(".".join(labels[i:]) in self.suffixes for i in range(len(labels)))
-
-    def covers_strictly(self, rule: str) -> bool:
-        """Whether a different, broader rule in this set already matches rule."""
-        rule_type, _, value = rule.partition(",")
-        if rule_type not in {"DOMAIN", "DOMAIN-SUFFIX"}:
-            return False
-        if any(keyword in value for keyword in self.keywords):
-            return True
-        labels = value.split(".")
-        start = 0 if rule_type == "DOMAIN" else 1
-        return any(".".join(labels[i:]) in self.suffixes for i in range(start, len(labels)))
-
-
-def earlier_ruleset_urls() -> list[str]:
-    """RULE-SET URLs that surge-peizhi.conf matches before Global.list."""
-    urls: list[str] = []
-    in_rules = False
-    for raw_line in CONFIG.read_text().splitlines():
-        line = raw_line.strip()
-        if line.startswith("["):
-            in_rules = line == "[Rule]"
-            continue
-        if not in_rules or not line.upper().startswith("RULE-SET,"):
-            continue
-        url = line.split(",")[1].strip()
-        if url.endswith("/" + OUTPUT.name):
-            return urls
-        urls.append(url)
-    raise RuntimeError(f"{OUTPUT.name} RULE-SET not found in {CONFIG.name}")
-
-
-def read_ruleset(url: str) -> str:
-    # Use this repository's own lists from the checkout, so they match the
-    # versions that are about to be published alongside Global.list.
-    if url.startswith(OWN_RULESET_PREFIX):
-        return (REPO_ROOT / url.removeprefix(OWN_RULESET_PREFIX)).read_text()
-    return fetch_text(url)
-
-
 def parse_rules(text: str) -> list[str]:
     return [rule for rule in map(normalize_rule, text.splitlines()) if rule]
 
@@ -1187,14 +1114,6 @@ def main() -> None:
     add_rules(fetch_text(LOYALSOLDIER_PROXY_URL), seen, rules)
     add_rules(BLACKMATRIX_GLOBAL.read_text(), seen, rules)
     add_rules(GLOBAL_EXTENSION_RULES, seen, rules)
-
-    # Drop rules that a broader rule from another source already matches.
-    merged = RuleCoverage(rules)
-    rules = [rule for rule in rules if not merged.covers_strictly(rule)]
-
-    for url in earlier_ruleset_urls():
-        earlier = RuleCoverage(parse_rules(read_ruleset(url)))
-        rules = [rule for rule in rules if not earlier.covers(rule)]
 
     rules = supplement(rules, fetch_text(synlence_url("Global")))
     OUTPUT.write_text("\n".join([f"# 规则数量: {len(rules)}"] + rules) + "\n")
