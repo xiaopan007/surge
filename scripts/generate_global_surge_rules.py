@@ -6,6 +6,9 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from http.client import HTTPException
+
+from source_checks import validate, warn
 
 
 # Main source: Loyalsoldier/surge-rules, rebuilt daily from
@@ -1057,20 +1060,20 @@ def fetch_text(url: str) -> str:
             if error.code not in RETRYABLE_HTTP_STATUS:
                 raise
             last_error = error
-        except (TimeoutError, urllib.error.URLError) as error:
+        except (OSError, HTTPException, UnicodeDecodeError) as error:
             last_error = error
 
         if attempt < MAX_FETCH_ATTEMPTS:
             delay = 2 ** (attempt - 1)
-            print(f"Fetch attempt {attempt} failed for {url}; retrying in {delay}s", file=sys.stderr)
+            print(f"Fetch attempt {attempt} failed; retrying in {delay}s", file=sys.stderr)
             time.sleep(delay)
 
-    raise RuntimeError(f"Failed to fetch {url} after {MAX_FETCH_ATTEMPTS} attempts") from last_error
+    raise RuntimeError(f"Failed to fetch source after {MAX_FETCH_ATTEMPTS} attempts") from last_error
 
 
 def normalize_rule(raw_line: str) -> str | None:
     line = raw_line.strip()
-    if not line or line.startswith("#"):
+    if not line or line.startswith(("#", "//", ";")):
         return None
 
     if "," not in line:
@@ -1160,18 +1163,24 @@ def earlier_ruleset_urls() -> list[str]:
         if not in_rules or not line.upper().startswith("RULE-SET,"):
             continue
         url = line.split(",")[1].strip()
-        if url.endswith("/" + OUTPUT.name):
+        if url == OWN_RULESET_PREFIX + OUTPUT.name:
             return urls
         urls.append(url)
     raise RuntimeError(f"{OUTPUT.name} RULE-SET not found in {CONFIG.name}")
 
 
-def read_ruleset(url: str) -> str:
+def read_ruleset(url: str) -> str | None:
     # Use this repository's own lists from the checkout, so they match the
     # versions that are about to be published alongside Global.list.
     if url.startswith(OWN_RULESET_PREFIX):
-        return (REPO_ROOT / url.removeprefix(OWN_RULESET_PREFIX)).read_text()
-    return fetch_text(url)
+        path = REPO_ROOT / url.removeprefix(OWN_RULESET_PREFIX)
+        return validate(path.read_text(), path.name)
+    try:
+        return validate(fetch_text(url), "external")
+    except (OSError, HTTPException, RuntimeError, ValueError) as error:
+        # URLs may contain subscription credentials. Log only the failure type.
+        warn(f"外部规则集无法用于去重，已跳过（{type(error).__name__}）。")
+        return None
 
 
 def parse_rules(text: str) -> list[str]:
@@ -1182,8 +1191,8 @@ def main() -> None:
     seen: set[str] = set()
     rules: list[str] = []
 
-    add_rules(fetch_text(LOYALSOLDIER_PROXY_URL), seen, rules)
-    add_rules(BLACKMATRIX_GLOBAL.read_text(), seen, rules)
+    add_rules(validate(fetch_text(LOYALSOLDIER_PROXY_URL), "proxy.txt", domain_set=True), seen, rules)
+    add_rules(validate(BLACKMATRIX_GLOBAL.read_text(), BLACKMATRIX_GLOBAL.name), seen, rules)
     add_rules(GLOBAL_EXTENSION_RULES, seen, rules)
 
     # Drop rules that a broader rule from another source already matches.
@@ -1191,7 +1200,10 @@ def main() -> None:
     rules = [rule for rule in rules if not merged.covers_strictly(rule)]
 
     for url in earlier_ruleset_urls():
-        earlier = RuleCoverage(parse_rules(read_ruleset(url)))
+        source = read_ruleset(url)
+        if source is None:
+            continue
+        earlier = RuleCoverage(parse_rules(source))
         rules = [rule for rule in rules if not earlier.covers(rule)]
 
     OUTPUT.write_text("\n".join([f"# 规则数量: {len(rules)}"] + rules) + "\n")

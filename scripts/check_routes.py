@@ -5,6 +5,7 @@ import os
 from ipaddress import ip_network
 from pathlib import Path
 
+from source_checks import validate, warn
 from generate_global_surge_rules import CONFIG, OWN_RULESET_PREFIX, RuleCoverage, parse_rules
 
 # Pin only agreed routes. The two disputed Siri endpoints are reported separately.
@@ -45,9 +46,10 @@ def load_sets(config: Path):
         if kind == "RULE-SET":
             url, policy = fields[1:3]
             if not url.startswith(OWN_RULESET_PREFIX):
-                raise ValueError("Unexpected external rule set")
+                warn("分流模拟跳过外部规则集，实际命中可能受其影响。")
+                continue
             path = config.parent / url.removeprefix(OWN_RULESET_PREFIX)
-            rules = parse_rules(path.read_text())
+            rules = parse_rules(validate(path.read_text(), path.name))
             if not rules:
                 raise ValueError(f"Empty list: {path.name}")
             yield path.name, policy, rules

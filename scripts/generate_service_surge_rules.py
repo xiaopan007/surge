@@ -16,6 +16,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from source_checks import HOST, validate
 from generate_global_surge_rules import (
     IP_RULE_PREFIXES,
     RuleCoverage,
@@ -99,15 +100,23 @@ class V2flyData:
         visited.add(name)
 
         rules: list[str] = []
+        entries = 0
         for raw_line in self.text(name).splitlines():
             line = raw_line.split("#", 1)[0].strip()
             if not line:
                 continue
             # Drop attributes such as "@cn" and "&affiliation".
-            value = line.split()[0]
+            entries += 1
+            value, *attributes = line.split()
+            if any(not a.startswith(("@", "&")) for a in attributes):
+                raise ValueError(f"Invalid v2fly attributes in {name}")
             kind, sep, rest = value.partition(":")
             if not sep:
                 kind, rest = "domain", value
+            if not rest or kind not in {"domain", "full", "keyword", "include", "regexp"}:
+                raise ValueError(f"Invalid v2fly entry in {name}")
+            if kind in {"domain", "full"} and not HOST.fullmatch(rest):
+                raise ValueError(f"Invalid v2fly host in {name}")
             if kind == "include":
                 rules += self.rules(rest.split("@", 1)[0], skip, visited)
             elif kind == "domain":
@@ -117,11 +126,13 @@ class V2flyData:
             elif kind == "keyword":
                 rules.append(f"DOMAIN-KEYWORD,{rest.lower()}")
             # regexp: entries have no Surge equivalent here; skip them.
+        if not entries:
+            raise ValueError(f"Empty v2fly source: {name}")
         return rules
 
 
 def blackmatrix_rules(name: str) -> list[str]:
-    rules = parse_rules((BLACKMATRIX_DIR / name).read_text())
+    rules = parse_rules(validate((BLACKMATRIX_DIR / name).read_text(), name))
     # Compound rules (OR/AND) only repeat the plain rules next to them.
     return [rule for rule in rules if not rule.startswith(("OR,", "AND,", "NOT,"))]
 
@@ -135,9 +146,8 @@ def build(service: Service, v2fly: V2flyData) -> list[str]:
     candidates = v2fly.rules(service.v2fly, service.skip_includes)
     candidates += blackmatrix_rules(service.blackmatrix)
     for url in service.extra_ip_urls:
-        candidates += [
-            rule for rule in parse_rules(fetch_text(url)) if rule.startswith(IP_RULE_PREFIXES)
-        ]
+        source = validate(fetch_text(url), "Sukka Telegram", require_ip=True)
+        candidates += [rule for rule in parse_rules(source) if rule.startswith(IP_RULE_PREFIXES)]
 
     seen: set[str] = set()
     rules: list[str] = []
@@ -153,8 +163,8 @@ def build(service: Service, v2fly: V2flyData) -> list[str]:
 
 def main() -> None:
     v2fly = V2flyData()
-    for service in SERVICES:
-        rules = build(service, v2fly)
+    outputs = [(service, build(service, v2fly)) for service in SERVICES]
+    for service, rules in outputs:
         path = REPO_ROOT / service.output
         path.write_text("\n".join([f"# 规则数量: {len(rules)}"] + rules) + "\n")
         print(f"{service.output}: {len(rules)} rules")

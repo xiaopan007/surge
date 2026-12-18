@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
-import sys
-import time
-import urllib.error
-import urllib.request
 from pathlib import Path
+
+from generate_global_surge_rules import fetch_text
+from source_checks import validate
 
 
 MERRY_AI_URL = "https://raw.githubusercontent.com/onepiece-studio/merry/refs/heads/main/Surge/AI.list"
@@ -15,12 +14,13 @@ MERRY_AI_URL = "https://raw.githubusercontent.com/onepiece-studio/merry/refs/hea
 SUKKA_AI_IP_URL = "https://raw.githubusercontent.com/SukkaLab/ruleset.skk.moe/master/List/ip/ai.conf"
 REPO_ROOT = Path(__file__).resolve().parents[1]
 AI_OUTPUT = REPO_ROOT / "AI.list"
-MAX_FETCH_ATTEMPTS = 4
-RETRYABLE_HTTP_STATUS = {403, 429, 500, 502, 503, 504}
 
 # onepiece-studio/merry keeps a curated list of mainstream overseas AI services
 # with precise hosts. Append a few AI services it does not cover.
 EXTRA_RULES = [
+    # Required by the routing checks even if merry removes these hosts.
+    "DOMAIN,copilot.cloud.microsoft",
+    "DOMAIN,copilot.microsoft.com",
     # Cursor
     "DOMAIN-SUFFIX,cursorapi.com",
     "DOMAIN-SUFFIX,cursor-cdn.com",
@@ -74,38 +74,9 @@ IP_RULE_PREFIXES = ("IP-CIDR,", "IP-CIDR6,", "IP-ASN,")
 RULE_OPTIONS = {"extended-matching", "no-resolve"}
 
 
-def fetch_text(url: str) -> str:
-    request = urllib.request.Request(
-        url,
-        headers={"User-Agent": "xiaopan007-surge-ai-builder"},
-    )
-    for attempt in range(1, MAX_FETCH_ATTEMPTS + 1):
-        try:
-            with urllib.request.urlopen(request, timeout=30) as response:
-                return response.read().decode("utf-8")
-        except urllib.error.HTTPError as error:
-            if error.code not in RETRYABLE_HTTP_STATUS:
-                raise
-            last_error = error
-        except (TimeoutError, urllib.error.URLError) as error:
-            last_error = error
-
-        if attempt < MAX_FETCH_ATTEMPTS:
-            delay = 2 ** (attempt - 1)
-            print(
-                f"Fetch attempt {attempt} failed for {url}; retrying in {delay}s",
-                file=sys.stderr,
-            )
-            time.sleep(delay)
-
-    raise RuntimeError(
-        f"Failed to fetch {url} after {MAX_FETCH_ATTEMPTS} attempts"
-    ) from last_error
-
-
 def normalize_rule(raw_line: str) -> str | None:
     line = raw_line.strip()
-    if not line or line.startswith("#"):
+    if not line or line.startswith(("#", "//", ";")):
         return None
 
     parts = [part.strip() for part in line.split(",")]
@@ -133,12 +104,16 @@ def main() -> None:
     seen: set[str] = set()
     rules: list[str] = []
 
+    sukka = validate(fetch_text(SUKKA_AI_IP_URL), "Sukka AI", require_ip=True)
+    merry = validate(fetch_text(MERRY_AI_URL), "merry AI")
+    if not any(line.strip().startswith(("DOMAIN,", "DOMAIN-SUFFIX,")) for line in merry.splitlines()):
+        raise ValueError("merry AI: no domains")
     sukka_ip_lines = [
         line
-        for line in fetch_text(SUKKA_AI_IP_URL).splitlines()
+        for line in sukka.splitlines()
         if line.strip().startswith(IP_RULE_PREFIXES)
     ]
-    raw_lines = fetch_text(MERRY_AI_URL).splitlines() + EXTRA_RULES + sukka_ip_lines
+    raw_lines = merry.splitlines() + EXTRA_RULES + sukka_ip_lines
     for raw_line in raw_lines:
         rule = normalize_rule(raw_line)
         if rule and rule not in seen:
