@@ -15,12 +15,43 @@ SUKKA_AI_IP_URL = "https://raw.githubusercontent.com/SukkaLab/ruleset.skk.moe/ma
 REPO_ROOT = Path(__file__).resolve().parents[1]
 AI_OUTPUT = REPO_ROOT / "AI.list"
 
+PINNED_AI_HOSTS = (
+    # Microsoft and GitHub Copilot
+    "copilot.com",
+    "copilot-proxy.githubusercontent.com",
+    "copilot-telemetry-service.githubusercontent.com",
+    "copilot-telemetry.githubusercontent.com",
+    "copilotprodattachments.blob.core.windows.net",
+    "production-copilot-host-westus.webpubsub.azure.com",
+    "production-copilot-host-centralus.webpubsub.azure.com",
+    "production-copilot-host-centralus-02.webpubsub.azure.com",
+    "production-copilot-host-eastasia.webpubsub.azure.com",
+    "production-copilot-host-austriaeast.webpubsub.azure.com",
+    "production-copilot-host-westus3.webpubsub.azure.com",
+    "production-copilot-host.webpubsub.azure.com",
+    # Google AI services and Labs
+    "aicode.clients.google.com",
+    "aicode.clients6.google.com",
+    "alkalicore-pa.clients.google.com",
+    "alkalimakersuite-pa.clients.google.com",
+    "webchannel-alkalimakersuite-pa.clients.google.com",
+    "notebooklm.googleapis.com",
+    "antigravity.google.com",
+    "antigravity.static.usercontent.goog",
+    "labs.google.com",
+    "opal.google",
+    "opal.google.com",
+    "flow.google",
+    "ai.studio",
+)
+
 # onepiece-studio/merry keeps a curated list of mainstream overseas AI services
 # with precise hosts. Append a few AI services it does not cover.
 EXTRA_RULES = [
     # Required by the routing checks even if merry removes these hosts.
     "DOMAIN,copilot.cloud.microsoft",
     "DOMAIN,copilot.microsoft.com",
+    *(f"DOMAIN,{host}" for host in PINNED_AI_HOSTS),
     # Cursor
     "DOMAIN-SUFFIX,cursorapi.com",
     "DOMAIN-SUFFIX,cursor-cdn.com",

@@ -5,12 +5,14 @@ import os
 from ipaddress import ip_network
 from pathlib import Path
 
+from generate_ai_surge_rules import PINNED_AI_HOSTS
 from source_checks import validate, warn
 from generate_global_surge_rules import CONFIG, OWN_RULESET_PREFIX, RuleCoverage, parse_rules
 
 # Pin only agreed routes. The two disputed Siri endpoints are reported separately.
 EXPECTED = {
     "AI": (
+        *PINNED_AI_HOSTS,
         "apple-relay.apple.com", "apple-relay.cloudflare.com",
         "apple-relay.fastly-edge.com", "apple-relay.mask.apple-dns.net",
         "cp4.cloudflare.com", "gspe1-ssl.ls.apple.com",
