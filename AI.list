@@ -1,4 +1,4 @@
-# 规则数量: 1052
+# 规则数量: 1051
 DOMAIN-SUFFIX,ai.com
 DOMAIN-SUFFIX,chat.com
 DOMAIN-SUFFIX,chatgpt.com
@@ -139,7 +139,6 @@ DOMAIN-SUFFIX,pplx.ai
 DOMAIN-SUFFIX,poe.com
 DOMAIN,apple-relay.apple.com
 DOMAIN,apple-relay.cloudflare.com
-DOMAIN,guzzoni.smoot.apple.com
 DOMAIN-SUFFIX,sora.com
 DOMAIN-SUFFIX,zed.dev
 DOMAIN-SUFFIX,ollama.com

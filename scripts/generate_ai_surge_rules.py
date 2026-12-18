@@ -90,6 +90,8 @@ EXCLUDED_EXACT_VALUES = {
     "api.github.com",
     "oauth2.googleapis.com",
     "apis.google.com",
+    # Ordinary Siri follows Apple. Keep PCC and the extension relay in AI.
+    "guzzoni.smoot.apple.com",
     # iCloud/CloudKit sync should stay out of AI policy groups.
     "gateway.icloud.com",
 }

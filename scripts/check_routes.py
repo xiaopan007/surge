@@ -9,7 +9,7 @@ from generate_ai_surge_rules import PINNED_AI_HOSTS
 from source_checks import validate, warn
 from generate_global_surge_rules import CONFIG, OWN_RULESET_PREFIX, RuleCoverage, parse_rules
 
-# Pin only agreed routes. The two disputed Siri endpoints are reported separately.
+# Check the ordinary Siri endpoints separately from the AI relays.
 EXPECTED = {
     "AI": (
         *PINNED_AI_HOSTS,
@@ -19,6 +19,7 @@ EXPECTED = {
         "copilot.cloud.microsoft", "copilot.microsoft.com", "m365.cloud.microsoft",
     ),
     "Apple": (
+        "guzzoni.apple.com", "guzzoni.smoot.apple.com",
         "appldnld.apple.com.edgesuite.net", "ls.apple.com.edgesuite.net",
         "e16991.b.akamaiedge.net", "apple.com.akadns.net", "api.smoot.apple.com",
     ),
@@ -31,7 +32,7 @@ EXCLUDED = {
                        "g.akamaiedge.net", "tenor.com"},
     "Apple.list": {"akadns.net", "crashlytics.com"},
     "AI.list": {"api.github.com", "microsoftonline.com", "apis.google.com",
-                "oauth2.googleapis.com"},
+                "oauth2.googleapis.com", "guzzoni.smoot.apple.com"},
 }
 
 
@@ -108,7 +109,7 @@ def audit(config=CONFIG):
 def main():
     ordered, errors, findings = audit()
     report = ["## Surge 分流检查", "",
-              f"已检查 {sum(map(len, EXPECTED.values()))} 个固定主机和 11 项排除规则。"
+              f"已检查 {sum(map(len, EXPECTED.values()))} 个固定主机和 {sum(map(len, EXCLUDED.values()))} 项排除规则。"
               f"发现 {len(errors)} 项错误，{len(findings)} 项跨组重叠。",
               "按配置顺序检查域名、后缀基域和关键词，另查 IPv4 与 IPv6 网段交集。"
               "重叠可由分流优先级产生，不自动删除。", ""]
