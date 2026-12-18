@@ -1,4 +1,4 @@
-# 规则数量: 1613
+# 规则数量: 1611
 DOMAIN-SUFFIX,appleswift.com
 DOMAIN-SUFFIX,swift.org
 DOMAIN-SUFFIX,swiftui.cn
@@ -1417,7 +1417,6 @@ DOMAIN-SUFFIX,aanaan.com
 DOMAIN-SUFFIX,aeasyshop.com
 DOMAIN-SUFFIX,airmay.com
 DOMAIN-SUFFIX,ajtalk.com
-DOMAIN-SUFFIX,akadns.net
 DOMAIN-SUFFIX,annstores.net
 DOMAIN-SUFFIX,aokwholesale.net
 DOMAIN-SUFFIX,appldnld.apple.com.edgesuite.net
@@ -1553,7 +1552,6 @@ DOMAIN-SUFFIX,wholesalefine.com
 DOMAIN-SUFFIX,wholesaleonlinemart.com
 DOMAIN-SUFFIX,worldcoinpay.com
 DOMAIN-SUFFIX,appstore.com
-DOMAIN-SUFFIX,crashlytics.com
 DOMAIN-SUFFIX,iphonecase2013.com
 DOMAIN-SUFFIX,digicert.com
 DOMAIN-KEYWORD,apple-support.akadns.net

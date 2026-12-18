@@ -1,4 +1,4 @@
-# 规则数量: 1031
+# 规则数量: 1027
 DOMAIN-SUFFIX,ai.com
 DOMAIN-SUFFIX,chat.com
 DOMAIN-SUFFIX,chatgpt.com
@@ -45,7 +45,6 @@ PROCESS-NAME,/Applications/Claude.app/
 PROCESS-NAME,claude
 DOMAIN,gateway.ai.cloudflare.com
 DOMAIN-SUFFIX,githubcopilot.com
-DOMAIN-SUFFIX,microsoftonline.com
 DOMAIN,copilot.microsoft.com
 DOMAIN,copilot.cloud.microsoft
 DOMAIN,m365.cloud.microsoft
@@ -69,8 +68,6 @@ DOMAIN-SUFFIX,all-hands.dev
 DOMAIN-SUFFIX,lovable.dev
 DOMAIN-SUFFIX,bolt.new
 DOMAIN-SUFFIX,dify.ai
-DOMAIN,api.github.com
-DOMAIN-SUFFIX,apis.google.com
 DOMAIN-SUFFIX,bard.google.com
 DOMAIN-SUFFIX,gemini.google
 DOMAIN-SUFFIX,gemini.google.com
@@ -114,7 +111,6 @@ DOMAIN,stitch.withgoogle.com
 DOMAIN,antigravity.google
 DOMAIN,antigravity-pa.googleapis.com
 DOMAIN,antigravity.googleapis.com
-DOMAIN,oauth2.googleapis.com
 DOMAIN,cloudcode-pa.googleapis.com
 DOMAIN,daily-cloudcode-pa.sandbox.googleapis.com
 DOMAIN,daily-cloudcode-pa.googleapis.com

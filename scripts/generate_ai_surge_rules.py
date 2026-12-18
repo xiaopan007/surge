@@ -53,6 +53,11 @@ EXTRA_RULES = [
 ]
 
 EXCLUDED_EXACT_VALUES = {
+    # Shared sign-in and API hosts follow their provider's policy.
+    "microsoftonline.com",
+    "api.github.com",
+    "oauth2.googleapis.com",
+    "apis.google.com",
     # iCloud/CloudKit sync should stay out of AI policy groups.
     "gateway.icloud.com",
 }

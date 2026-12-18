@@ -1,4 +1,4 @@
-# 规则数量: 585
+# 规则数量: 582
 DOMAIN-SUFFIX,azure
 DOMAIN-SUFFIX,21vbc.com
 DOMAIN-SUFFIX,21vbluecloud.com
@@ -457,6 +457,8 @@ DOMAIN-SUFFIX,windowsupdate.com
 DOMAIN-SUFFIX,winhec.com
 DOMAIN-SUFFIX,winhec.net
 DOMAIN-SUFFIX,yammer.com
+DOMAIN-SUFFIX,skype-edf.akadns.net
+DOMAIN-SUFFIX,skypedata.akadns.net
 DOMAIN,aurora-customization-usw2.lithium.com
 DOMAIN-SUFFIX,clarity.ms
 DOMAIN-SUFFIX,msads.net
@@ -467,12 +469,10 @@ DOMAIN-SUFFIX,a767.dscg3.akamai.net
 DOMAIN-SUFFIX,acompli.com
 DOMAIN-SUFFIX,acompli.net
 DOMAIN-SUFFIX,aicscience.com
-DOMAIN-SUFFIX,akadns.net
 DOMAIN-SUFFIX,assets-yammer.com
 DOMAIN-SUFFIX,azure-apim.net
 DOMAIN-SUFFIX,azurefd.us
 DOMAIN-SUFFIX,azurerms.com
-DOMAIN-SUFFIX,b.akamaiedge.net
 DOMAIN-SUFFIX,bbing.com
 DOMAIN-SUFFIX,bibg.com
 DOMAIN-SUFFIX,biing.com
@@ -498,11 +498,9 @@ DOMAIN-SUFFIX,cs9.wac.phicdn.net
 DOMAIN-SUFFIX,discoverbing.com
 DOMAIN-SUFFIX,dwh5.com
 DOMAIN-SUFFIX,e-msedge.net
-DOMAIN-SUFFIX,edgesuite.net
 DOMAIN-SUFFIX,evoke-windowsservices-tas.msedge
 DOMAIN-SUFFIX,explorebing.com
 DOMAIN-SUFFIX,fabric.io
-DOMAIN-SUFFIX,g.akamaiedge.net
 DOMAIN-SUFFIX,groupme.com
 DOMAIN-SUFFIX,helpshift.com
 DOMAIN-SUFFIX,here.com
@@ -563,7 +561,6 @@ DOMAIN-SUFFIX,statics-marketingsites-neu-ms-com.akamaized.net
 DOMAIN-SUFFIX,statics-marketingsites-wcus-ms-com.akamaized.net
 DOMAIN-SUFFIX,sway-extensions.com
 DOMAIN-SUFFIX,syncshop.cn
-DOMAIN-SUFFIX,tenor.com
 DOMAIN-SUFFIX,unity3dcloud.cn
 DOMAIN-SUFFIX,uservoice.com
 DOMAIN-SUFFIX,vip5.afdorigin-prod-am02.afdogw.com

@@ -1,4 +1,4 @@
-# 规则数量: 26115
+# 规则数量: 26117
 DOMAIN,1password.drift.click
 DOMAIN,adobeereg.com
 DOMAIN,agb9r0ad.qllfkl.com
@@ -1167,6 +1167,7 @@ DOMAIN-SUFFIX,akacrypto.net
 DOMAIN-SUFFIX,akadeem.net
 DOMAIN-SUFFIX,akademiye.org
 DOMAIN-SUFFIX,akadns.com
+DOMAIN-SUFFIX,akadns.net
 DOMAIN-SUFFIX,akadns6.net
 DOMAIN-SUFFIX,akaeai.com
 DOMAIN-SUFFIX,akafms.net
@@ -6246,6 +6247,7 @@ DOMAIN-SUFFIX,edgedatg.com
 DOMAIN-SUFFIX,edgefonts.net
 DOMAIN-SUFFIX,edgekey.net
 DOMAIN-SUFFIX,edgemeplease.com
+DOMAIN-SUFFIX,edgesuite.net
 DOMAIN-SUFFIX,edigest.hk
 DOMAIN-SUFFIX,edisebay.com
 DOMAIN-SUFFIX,editorx.com

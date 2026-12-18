@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "30 3 * * *"
   workflow_dispatch:
+    inputs:
+      check_only:
+        description: Generate and verify without publishing
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -18,7 +23,13 @@ jobs:
       - name: Generate rules
         run: python3 scripts/generate_global_surge_rules.py
 
+      - name: Check routing before publishing
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_*.py'
+          python3 scripts/check_routes.py
+
       - name: Commit changes
+        if: ${{ !inputs.check_only }}
         run: |
           if git diff --quiet -- Global.list; then
             echo "Global.list is already up to date"

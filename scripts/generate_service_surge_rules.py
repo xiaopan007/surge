@@ -64,13 +64,21 @@ SERVICES = [
     Service("Telegram.list", "telegram", "Telegram.list", extra_ip_urls=[SUKKA_TELEGRAM_IP_URL]),
     Service("PayPal.list", "paypal", "PayPal.list"),
     # GitHub stays in Global: direct access from mainland China is unreliable.
-    Service("Microsoft.list", "microsoft", "Microsoft.list", skip_includes={"github"}),
+    Service(
+        "Microsoft.list", "microsoft", "Microsoft.list",
+        skip_includes={"github"},
+        # Exclude shared CDN suffixes but retain service-specific hosts.
+        excluded_hosts={
+            "akadns.net", "edgesuite.net", "b.akamaiedge.net",
+            "g.akamaiedge.net", "tenor.com",
+        },
+    ),
     Service(
         "Apple.list",
         "apple",
         "Apple_All_No_Resolve.list",
         skip_includes={"apple-intelligence"},
-        excluded_hosts=APPLE_INTELLIGENCE_HOSTS,
+        excluded_hosts=APPLE_INTELLIGENCE_HOSTS | {"akadns.net", "crashlytics.com"},
     ),
 ]
 
