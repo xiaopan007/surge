@@ -12,7 +12,8 @@ from source_checks import validate
 
 class SourceTests(unittest.TestCase):
     def test_copilot_is_local_and_deduplicated(self):
-        hosts = ["DOMAIN,copilot.cloud.microsoft", "DOMAIN,copilot.microsoft.com"]
+        hosts = ["DOMAIN,copilot.cloud.microsoft", "DOMAIN,copilot.microsoft.com",
+                 "DOMAIN,m365.cloud.microsoft"]
         with TemporaryDirectory() as folder:
             path = Path(folder) / "AI.list"
             for upstream in ["DOMAIN,example.org", "\n".join(hosts)]:

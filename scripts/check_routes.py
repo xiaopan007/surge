@@ -16,7 +16,7 @@ EXPECTED = {
         "apple-relay.apple.com", "apple-relay.cloudflare.com",
         "apple-relay.fastly-edge.com", "apple-relay.mask.apple-dns.net",
         "cp4.cloudflare.com", "gspe1-ssl.ls.apple.com",
-        "copilot.cloud.microsoft", "copilot.microsoft.com",
+        "copilot.cloud.microsoft", "copilot.microsoft.com", "m365.cloud.microsoft",
     ),
     "Apple": (
         "appldnld.apple.com.edgesuite.net", "ls.apple.com.edgesuite.net",

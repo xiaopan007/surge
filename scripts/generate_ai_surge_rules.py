@@ -49,6 +49,7 @@ PINNED_AI_HOSTS = (
 # with precise hosts. Append a few AI services it does not cover.
 EXTRA_RULES = [
     # Required by the routing checks even if merry removes these hosts.
+    "DOMAIN,m365.cloud.microsoft",
     "DOMAIN,copilot.cloud.microsoft",
     "DOMAIN,copilot.microsoft.com",
     *(f"DOMAIN,{host}" for host in PINNED_AI_HOSTS),
