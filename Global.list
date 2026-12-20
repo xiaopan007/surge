@@ -1,4 +1,4 @@
-# 规则数量: 26145
+# 规则数量: 26153
 DOMAIN,1password.drift.click
 DOMAIN,adobeereg.com
 DOMAIN,agb9r0ad.qllfkl.com
@@ -8431,6 +8431,8 @@ DOMAIN-SUFFIX,gopayments.com
 DOMAIN-SUFFIX,gopetition.com
 DOMAIN-SUFFIX,gopivotal.com
 DOMAIN-SUFFIX,gopivotal.net
+DOMAIN-SUFFIX,goq.co.jp
+DOMAIN-SUFFIX,goqsystem.com
 DOMAIN-SUFFIX,goragay.com
 DOMAIN-SUFFIX,gordonmoore.com
 DOMAIN-SUFFIX,goreforum.com
@@ -11542,6 +11544,8 @@ DOMAIN-SUFFIX,lordofultima.com
 DOMAIN-SUFFIX,lostbetsgames.com
 DOMAIN-SUFFIX,lotcrap.com
 DOMAIN-SUFFIX,louisvuitton.com
+DOMAIN-SUFFIX,lovable.app
+DOMAIN-SUFFIX,lovableproject.com
 DOMAIN-SUFFIX,lovart.ai
 DOMAIN-SUFFIX,love-sextoys.co.uk
 DOMAIN-SUFFIX,love6.tv
@@ -16562,6 +16566,7 @@ DOMAIN-SUFFIX,sgspt.buzz
 DOMAIN-SUFFIX,sh-xuxingda.com
 DOMAIN-SUFFIX,sh83.xyz
 DOMAIN-SUFFIX,shadbase.com
+DOMAIN-SUFFIX,shadcn.com
 DOMAIN-SUFFIX,shadeyouvpn.com
 DOMAIN-SUFFIX,shadowcomplex.com
 DOMAIN-SUFFIX,shadowlaunch.com
@@ -18691,6 +18696,7 @@ DOMAIN-SUFFIX,turbobit.net
 DOMAIN-SUFFIX,turbogvideos.com
 DOMAIN-SUFFIX,turbohide.com
 DOMAIN-SUFFIX,turbopages.org
+DOMAIN-SUFFIX,turborepo.dev
 DOMAIN-SUFFIX,turborepo.org
 DOMAIN-SUFFIX,turbotax.com
 DOMAIN-SUFFIX,turkeyblocks.org
@@ -19107,6 +19113,7 @@ DOMAIN-SUFFIX,v-av.com
 DOMAIN-SUFFIX,v.gd
 DOMAIN-SUFFIX,v.ps
 DOMAIN-SUFFIX,v.recipes
+DOMAIN-SUFFIX,v0.com
 DOMAIN-SUFFIX,v2.help
 DOMAIN-SUFFIX,v2.hysteria.network
 DOMAIN-SUFFIX,v2ex.co
@@ -19267,7 +19274,9 @@ DOMAIN-SUFFIX,venetianmacao.com
 DOMAIN-SUFFIX,venets-bank.ru
 DOMAIN-SUFFIX,ventureswell.com
 DOMAIN-SUFFIX,vercel-dns.com
+DOMAIN-SUFFIX,vercel-insights.com
 DOMAIN-SUFFIX,vercel-status.com
+DOMAIN-SUFFIX,vercel-storage.com
 DOMAIN-SUFFIX,vercel.app
 DOMAIN-SUFFIX,vercel.blog
 DOMAIN-SUFFIX,vercel.com
@@ -26134,7 +26143,6 @@ DOMAIN-SUFFIX,jiml.ee
 DOMAIN-SUFFIX,wiki-power.com
 DOMAIN-SUFFIX,imaegoo.com
 DOMAIN-SUFFIX,razinj.dev
-DOMAIN-SUFFIX,vercel-insights.com
 DOMAIN-SUFFIX,dsuper.xyz
 DOMAIN-SUFFIX,ghp.ci
 DOMAIN-SUFFIX,harish2k01.in
