@@ -1,4 +1,4 @@
-# 规则数量: 386
+# 规则数量: 387
 DOMAIN-SUFFIX,android
 DOMAIN-SUFFIX,android.com
 DOMAIN-SUFFIX,androidify.com
@@ -27,8 +27,9 @@ DOMAIN-SUFFIX,golang.com
 DOMAIN-SUFFIX,golang.net
 DOMAIN-SUFFIX,golang.org
 DOMAIN-SUFFIX,deepmind.com
-DOMAIN-SUFFIX,ai.studio
 DOMAIN-SUFFIX,gemma.ai
+DOMAIN-SUFFIX,ai.dev
+DOMAIN-SUFFIX,ai.studio
 DOMAIN-SUFFIX,g.ai
 DOMAIN-SUFFIX,xn--ngstr-lra8j.com
 DOMAIN-SUFFIX,charlestonroadregistry.com
