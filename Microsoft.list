@@ -1,4 +1,4 @@
-# 规则数量: 582
+# 规则数量: 584
 DOMAIN-SUFFIX,azure
 DOMAIN-SUFFIX,21vbc.com
 DOMAIN-SUFFIX,21vbluecloud.com
@@ -39,6 +39,7 @@ DOMAIN-SUFFIX,azurecosmosdb.info
 DOMAIN-SUFFIX,azurecosmosdb.net
 DOMAIN-SUFFIX,azurecr-test.cn
 DOMAIN-SUFFIX,azurecr.cn
+DOMAIN-SUFFIX,azurecr.io
 DOMAIN-SUFFIX,azuredatabricks.net
 DOMAIN-SUFFIX,azuredevopslaunch.com
 DOMAIN-SUFFIX,azuredigitaltwin.com
@@ -81,6 +82,7 @@ DOMAIN-SUFFIX,cosmosdb.net
 DOMAIN-SUFFIX,devopsms.com
 DOMAIN-SUFFIX,gotcosmos.com
 DOMAIN-SUFFIX,hdinsightservices.cn
+DOMAIN-SUFFIX,int-azure-api.net
 DOMAIN-SUFFIX,management-azure-devices-int.net
 DOMAIN-SUFFIX,management-azure-devices-provisioning.cn
 DOMAIN-SUFFIX,management-azure-devices.cn
@@ -444,6 +446,7 @@ DOMAIN-SUFFIX,vsallin.net
 DOMAIN-SUFFIX,wbd.ms
 DOMAIN-SUFFIX,what-fan.net
 DOMAIN-SUFFIX,windows-int.net
+DOMAIN-SUFFIX,windows-ppe.net
 DOMAIN-SUFFIX,windows.com
 DOMAIN-SUFFIX,windows.net
 DOMAIN-SUFFIX,windows.nl
@@ -564,7 +567,6 @@ DOMAIN-SUFFIX,syncshop.cn
 DOMAIN-SUFFIX,unity3dcloud.cn
 DOMAIN-SUFFIX,uservoice.com
 DOMAIN-SUFFIX,vip5.afdorigin-prod-am02.afdogw.com
-DOMAIN-SUFFIX,windows-ppe.net
 DOMAIN-SUFFIX,windowslive.cn
 DOMAIN-SUFFIX,winmp.cn
 DOMAIN-SUFFIX,wlxrs.com
